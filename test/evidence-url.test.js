@@ -64,3 +64,8 @@ test('popular sites skip brand rules', () => {
   assert.deepEqual(ev('https://paypa1.com/', true), []);
   assert.deepEqual(ev('https://www.roblox.com.et/', true), []);
 });
+
+test('a trailing dot in the hostname changes nothing', () => {
+  assert.deepEqual(ev('https://www.paypal.com./'), []);
+  only('https://paypa1.com./', 'lookalike', 'hard');
+});

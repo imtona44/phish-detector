@@ -1,6 +1,6 @@
 // Evidence: individual findings about a URL or page, each "hard" (block on open) or
 // "risk" (block only when a sensitive field is used). Never summed into a score.
-import { registrableDomain, publicSuffix, isIp, isSharedHosting } from './domain.js';
+import { registrableDomain, publicSuffix, isIp, isSharedHosting, normalizeHost } from './domain.js';
 import { BRANDS, officialBrand, brandWords } from './brands/index.js';
 
 // One-letter typos are only checked for words this long; shorter ones hit real words (gcash vs cash).
@@ -29,7 +29,7 @@ const isTypo = (name, word) =>
   word.length >= TYPO_MIN_LENGTH && Math.abs(name.length - word.length) <= 1 && editDistance(name, word) === 1;
 
 export function urlEvidence(href, { popular }) {
-  const host = new URL(href).hostname.toLowerCase();
+  const host = normalizeHost(new URL(href).hostname);
   const evidence = [];
   const add = (code, kind, params) => evidence.push({ code, kind, params });
 
