@@ -89,12 +89,13 @@ export async function update() {
   return true;
 }
 
+// 'url' = this exact page is listed, 'domain' = a host level is listed, null = not listed.
 export async function isListed(href) {
-  if (state.urls.has(await fingerprint(normalizeUrl(href)))) return true;
+  if (state.urls.has(await fingerprint(normalizeUrl(href)))) return 'url';
   for (const level of hostLevels(new URL(href).hostname)) {
-    if (state.domains.has(await fingerprint(normalizeDomain(level)))) return true;
+    if (state.domains.has(await fingerprint(normalizeDomain(level)))) return 'domain';
   }
-  return false;
+  return null;
 }
 
 export async function isPopular(host) {

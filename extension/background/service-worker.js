@@ -27,27 +27,52 @@ async function updateLists() {
 }
 globalThis.updateListsNow = updateLists; // used by the end-to-end tests
 
+// Last address sent to the block page, per tab, so the several listeners below don't redirect twice.
+const redirected = new Map();
+chrome.tabs.onRemoved.addListener((tabId) => redirected.delete(tabId));
+
 function showBlockPage(tabId, url, verdict, moment) {
+  redirected.set(tabId, url);
   const params = new URLSearchParams({ url, moment: String(moment), ev: JSON.stringify(verdict.evidence) });
   return chrome.tabs.update(tabId, { url: `${BLOCK_PAGE}?${params}` });
 }
 
-// ---- Moment 1: before a page loads ----
-chrome.webNavigation.onBeforeNavigate.addListener(async ({ tabId, frameId, url }) => {
-  if (frameId !== 0 || !isWeb(url)) return;
+// ---- Moment 1: before a page loads. Also run on the committed and updated URL, because
+// onBeforeNavigate is not guaranteed to fire for the end of a redirect chain or a prerender activation. ----
+async function checkNavigation(tabId, url) {
+  if (!isWeb(url) || redirected.get(tabId) === url) return;
   await ready;
   if (await allowlist.isAllowed(url)) return;
   const verdict = await evaluate({ href: url, moment: 1, lists });
   if (verdict.action === 'block') await showBlockPage(tabId, url, verdict, 1);
-});
+}
 
-// ---- Badge: red "!" while on a site the user allowed past a block ----
-chrome.webNavigation.onCommitted.addListener(async ({ tabId, frameId, url }) => {
-  if (frameId !== 0) return;
+const guarded = (fn) => async (...args) => {
+  try {
+    await fn(...args);
+  } catch (e) {
+    console.warn('Navigation check failed', e);
+  }
+};
+
+chrome.webNavigation.onBeforeNavigate.addListener(guarded(async ({ tabId, frameId, url, documentLifecycle }) => {
+  if (frameId !== 0 || documentLifecycle === 'prerender') return;
+  await checkNavigation(tabId, url);
+}));
+
+// ---- Committed: check the final URL, and set the badge (red "!" on a site the user allowed past a block) ----
+chrome.webNavigation.onCommitted.addListener(guarded(async ({ tabId, frameId, url, documentLifecycle }) => {
+  if (frameId !== 0 || documentLifecycle === 'prerender') return;
+  await checkNavigation(tabId, url);
   const allowed = isWeb(url) && (await allowlist.isAllowed(url));
   await chrome.action.setBadgeText({ tabId, text: allowed ? '!' : '' });
   if (allowed) await chrome.action.setBadgeBackgroundColor({ tabId, color: '#d93025' });
-});
+}));
+
+// Covers prerender activation and any URL change after commit.
+chrome.tabs.onUpdated.addListener(guarded(async (tabId, changeInfo) => {
+  if (changeInfo.url) await checkNavigation(tabId, changeInfo.url);
+}));
 
 // ---- Messages: moment 2 from content scripts; allow/revoke/status from extension pages ----
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
@@ -58,20 +83,29 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   return true;
 });
 
+// Proceeding past a block on a single reported page allows only that page; anything else allows the host.
+async function allowScope(url) {
+  const verdict = await evaluate({ href: url, moment: 1, lists });
+  const only = verdict.action === 'block' && verdict.evidence.length > 0
+    && verdict.evidence.every((e) => e.code === 'listed' && e.params?.match === 'url');
+  return only ? 'page' : 'host';
+}
+
 async function handle(msg, sender) {
   await ready;
   const fromExtensionPage = sender.url?.startsWith(EXTENSION_ORIGIN);
   switch (msg.type) {
     case 'sensitive-focus': {
       const tabId = sender.tab?.id;
-      if (tabId == null || !isWeb(msg.url) || (await allowlist.isAllowed(msg.url))) return { action: 'allow' };
-      const verdict = await evaluate({ href: msg.url, facts: msg.facts, moment: 2, lists });
-      if (verdict.action === 'block') await showBlockPage(tabId, msg.url, verdict, 2);
+      const url = sender.url ?? msg.url; // sender.url is supplied by the browser, msg.url by the page
+      if (tabId == null || !isWeb(url) || (await allowlist.isAllowed(url))) return { action: 'allow' };
+      const verdict = await evaluate({ href: url, facts: msg.facts, moment: 2, lists });
+      if (verdict.action === 'block') await showBlockPage(tabId, url, verdict, 2);
       return { action: verdict.action };
     }
     case 'allow':
       if (!fromExtensionPage || !isWeb(msg.url)) return { error: 'not allowed' };
-      await allowlist.allow(msg.url);
+      await allowlist.allow(msg.url, await allowScope(msg.url));
       return { ok: true };
     case 'revoke':
       if (!fromExtensionPage || !isWeb(msg.url)) return { error: 'not allowed' };

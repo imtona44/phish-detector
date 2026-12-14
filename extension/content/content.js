@@ -13,6 +13,8 @@
     const el = event.target;
     if (asked || !(el instanceof HTMLInputElement) || !globalThis.isSensitiveField(el)) return;
     asked = true;
-    chrome.runtime.sendMessage({ type: 'sensitive-focus', url: location.href, facts: factsFor(el) });
+    chrome.runtime.sendMessage({ type: 'sensitive-focus', url: location.href, facts: factsFor(el) })
+      .then((res) => { if (!res || res.error) asked = false; })
+      .catch(() => { asked = false; });
   }, true);
 })();

@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { evaluate } from '../extension/background/evaluate.js';
 
-const fakeLists = ({ listed = [], popular = [] } = {}) => ({
-  isListed: async (href) => listed.includes(href),
+const fakeLists = ({ listed = [], domainListed = [], popular = [] } = {}) => ({
+  isListed: async (href) => (listed.includes(href) ? 'url' : domainListed.includes(href) ? 'domain' : null),
   isPopular: async (host) => popular.includes(host),
 });
 const facts = { title: 'أبشر - تسجيل الدخول', headings: [], formAction: '/submit' };
@@ -27,6 +27,19 @@ test('a listed page blocks even on a popular, official host', async () => {
   const v = await evaluate({ href, moment: 1, lists: fakeLists({ listed: [href], popular: ['docs.google.com'] }) });
   assert.equal(v.action, 'block');
   assert.equal(v.evidence[0].code, 'listed');
+  assert.equal(v.evidence[0].params.match, 'url');
+});
+
+test('a domain-level list match is reported as match domain', async () => {
+  const href = 'https://evil.example/x';
+  const v = await evaluate({ href, moment: 1, lists: fakeLists({ domainListed: [href] }) });
+  assert.equal(v.action, 'block');
+  assert.equal(v.evidence[0].params.match, 'domain');
+});
+
+test('hard evidence blocks at moment 2 too', async () => {
+  const v = await evaluate({ href: 'https://www.roblox.com.et/', facts, moment: 2, lists: fakeLists() });
+  assert.equal(v.action, 'block');
 });
 
 test('popular sites never block at moment 2 without a list match', async () => {
