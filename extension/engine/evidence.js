@@ -81,3 +81,35 @@ function brandEvidence(key, brand, { reg, name, nameWords, subdomainWords }) {
   if (subdomainWords.some((w) => words.includes(w))) return { code: 'brand-in-subdomain', kind: 'hard', params };
   return null;
 }
+
+// Whole-word match in any script: \b only knows English letters, so boundaries use \p{L}/\p{N}.
+export function containsWord(text, word) {
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'iu').test(text);
+}
+
+// Page facts come from the content script when a sensitive field is focused.
+export function pageEvidence(facts, href) {
+  const host = normalizeHost(new URL(href).hostname);
+  const reg = registrableDomain(host) ?? host;
+  const pageBrand = officialBrand(host);
+  const evidence = [];
+
+  const text = [facts.title, ...facts.headings].join('\n');
+  const hit = Object.entries(BRANDS).find(([key, b]) =>
+    key !== pageBrand && [b.name, ...(b.aliases ?? [])].some((n) => containsWord(text, n)));
+  if (hit) {
+    evidence.push({ code: 'brand-in-page', kind: 'risk', params: { domain: reg, brand: hit[1].name, official: hit[1].domains[0] } });
+  }
+
+  if (facts.formAction) {
+    const target = new URL(facts.formAction, href);
+    const targetHost = normalizeHost(target.hostname);
+    const sameBrand = pageBrand && officialBrand(targetHost) === pageBrand;
+    const targetReg = registrableDomain(targetHost) ?? targetHost;
+    if (target.protocol.startsWith('http') && targetReg !== reg && !sameBrand) {
+      evidence.push({ code: 'form-elsewhere', kind: 'risk', params: { domain: reg, target: targetHost } });
+    }
+  }
+  return evidence;
+}

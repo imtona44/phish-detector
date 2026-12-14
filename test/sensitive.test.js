@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import '../extension/content/sensitive.js';
+
+const field = ({ type = 'text', name = '', id = '', placeholder = '', autocomplete = '', aria = '', label = '' } = {}) => ({
+  type, name, id, placeholder,
+  getAttribute: (n) => ({ autocomplete, 'aria-label': aria })[n] ?? null,
+  labels: label ? [{ textContent: label }] : [],
+});
+
+test('sensitive fields', () => {
+  for (const f of [
+    field({ type: 'password' }),
+    field({ autocomplete: 'cc-number' }),
+    field({ autocomplete: 'one-time-code' }),
+    field({ name: 'cardNumber' }),
+    field({ id: 'cvv' }),
+    field({ placeholder: 'Enter your MPIN' }),
+    field({ label: 'Verification code' }),
+    field({ aria: 'PIN' }),
+  ]) assert.equal(globalThis.isSensitiveField(f), true, JSON.stringify(f));
+});
+
+test('ordinary fields', () => {
+  for (const f of [field({ name: 'email' }), field({ name: 'search' }), field({ id: 'shipping' }), field({ placeholder: 'Spinner speed' })]) {
+    assert.equal(globalThis.isSensitiveField(f), false, JSON.stringify(f));
+  }
+});
