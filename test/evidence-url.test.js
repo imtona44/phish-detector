@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { urlEvidence } from '../extension/engine/evidence.js';
+
+const ev = (href, popular = false) => urlEvidence(href, { popular });
+const only = (href, code, kind) => {
+  const found = ev(href).filter((e) => e.code === code);
+  assert.equal(found.length, 1, `${href} should have ${code}, got ${JSON.stringify(ev(href))}`);
+  assert.equal(found[0].kind, kind, `${href} ${code} kind`);
+  return found[0];
+};
+
+test('official sites produce no evidence', () => {
+  for (const href of [
+    'https://www.paypal.com/signin', 'https://accounts.google.com/', 'https://login.microsoftonline.com/',
+    'https://www.amazon.co.uk/ap/signin', 'https://steamcommunity.com/login', 'https://www.absher.sa/',
+    'https://www.gcash.com/', 'https://online.bdo.com.ph/', 'https://www.sss.gov.ph/',
+  ]) assert.deepEqual(ev(href), [], href);
+});
+
+test('ordinary sites produce no evidence', () => {
+  for (const href of [
+    'https://example.com/', 'https://purchase.example.com/', 'https://shop.example.co.uk/',
+    'https://cash.app/', 'https://maya-beauty.com/', 'https://someone.github.io/',
+  ]) assert.deepEqual(ev(href), [], href);
+});
+
+test('lookalikes are hard evidence', () => {
+  assert.equal(only('https://paypa1.com/login', 'lookalike', 'hard').params.word, 'paypal');
+  only('https://rnicrosoft.com/', 'lookalike', 'hard');
+  only('https://gooogle.com/', 'lookalike', 'hard');
+  only('https://gca5h.com/', 'lookalike', 'hard');
+  assert.equal(only('https://steamcommunlty.com/', 'lookalike', 'hard').params.word, 'steamcommunity');
+});
+
+test('exact brand name on an unofficial domain', () => {
+  const roblox = only('https://www.roblox.com.et/users/1/profile', 'brand-unofficial-domain', 'hard');
+  assert.deepEqual(roblox.params, { domain: 'roblox.com.et', brand: 'Roblox', official: 'roblox.com' });
+  only('https://amazon.nl/', 'brand-unofficial-domain', 'risk'); // Amazon has country sites
+  only('https://bdo.com/', 'brand-unofficial-domain', 'risk'); // short key other companies share
+});
+
+test('brand in the subdomain is hard evidence, including on shared hosting', () => {
+  only('https://paypal.com.secure-login.xyz/', 'brand-in-subdomain', 'hard');
+  only('https://paypal-login.github.io/', 'brand-in-subdomain', 'hard');
+});
+
+test('brand plus extra words is risk evidence', () => {
+  only('https://paypal-login.com/', 'brand-with-words', 'risk');
+  only('https://absher-sa.com/', 'brand-with-words', 'risk');
+  only('https://alrajhibank-sa.com/', 'brand-with-words', 'risk');
+  only('https://gcash-verify.com/', 'brand-with-words', 'risk');
+});
+
+test('fake government addresses, IPs and punycode are risk evidence', () => {
+  only('https://gov-ph.online/', 'fake-gov', 'risk');
+  only('https://absher-gov.com/', 'fake-gov', 'risk');
+  only('https://absher-gov.com/', 'brand-with-words', 'risk');
+  only('http://192.168.4.20/login', 'ip-host', 'risk');
+  only('https://xn--pypal-4ve.com/', 'punycode', 'risk');
+});
+
+test('popular sites skip brand rules', () => {
+  assert.deepEqual(ev('https://paypa1.com/', true), []);
+  assert.deepEqual(ev('https://www.roblox.com.et/', true), []);
+});
