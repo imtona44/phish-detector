@@ -2,8 +2,8 @@
 // No import/export, so the same file also loads in Node tests.
 (() => {
   const AUTOCOMPLETE = /\b(cc-number|cc-csc|one-time-code)\b/;
-  const WORDS = new Set(['cvv', 'cvc', 'csc', 'otp', 'mpin', 'pin', 'passcode', 'cardnumber', 'ccnumber', 'cardno']);
-  const PHRASES = /card.?number|security.?code|one.?time.?(code|pass|password|pin)|verification.?code/;
+  const WORDS = new Set(['cvv', 'cvc', 'csc', 'otp', 'mpin', 'pin', 'passcode', 'cardnumber', 'ccnumber', 'cardno', 'password', 'passwd', 'pwd', 'pass']);
+  const PHRASES = /card.?number|cc.?number|card.?no|security.?code|one.?time.?(code|pass|password|pin)|verification.?code/;
 
   globalThis.isSensitiveField = function isSensitiveField(el) {
     if (el.type === 'password') return true;

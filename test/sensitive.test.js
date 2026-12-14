@@ -24,6 +24,12 @@ test('sensitive fields', () => {
     field({ name: 'OTPCode' }),
     field({ id: 'userPin' }),
     field({ label: 'One-time password' }),
+    field({ name: 'password' }), // a password field shown as text (a "show password" toggle)
+    field({ id: 'user_passwd' }),
+    field({ name: 'pwd' }),
+    field({ name: 'login[pass]' }),
+    field({ name: 'cc_number' }),
+    field({ placeholder: 'Card no.' }),
     { ...field(), labels: [{ textContent: 'Your details' }, { textContent: 'Card number' }] },
   ]) assert.equal(globalThis.isSensitiveField(f), true, JSON.stringify(f));
 });
@@ -35,6 +41,8 @@ test('ordinary fields', () => {
     field({ id: 'shipping' }),
     field({ placeholder: 'Spinner speed' }),
     field({ label: 'One time offer' }),
+    field({ name: 'passport' }),
+    field({ name: 'compass' }), // whole words only
   ]) {
     assert.equal(globalThis.isSensitiveField(f), false, JSON.stringify(f));
   }

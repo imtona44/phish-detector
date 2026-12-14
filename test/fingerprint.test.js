@@ -60,3 +60,8 @@ test('buffers round-trip, including unaligned bytes', async () => {
   assert.deepEqual([...fromBuffer(unaligned)], [...values]);
   assert.match(await sha256Hex(buffer), /^[0-9a-f]{64}$/);
 });
+
+test('fingerprint is the first 8 bytes of SHA-256, big-endian', async () => {
+  // SHA-256("abc") = ba7816bf8f01cfea 414140de5dae2223 …
+  assert.equal(await fingerprint('abc'), 0xba7816bf8f01cfean);
+});
