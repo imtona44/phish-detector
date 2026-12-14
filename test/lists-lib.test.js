@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseDomainList, parseUrlList, filterDomains, checkGates, assembleRelease, REBASE_DELTA_RATIO } from '../build/lists-lib.js';
+import { parseDomainList, parseUrlList, filterDomains, filterUrls, checkGates, assembleRelease, REBASE_DELTA_RATIO } from '../build/lists-lib.js';
 import { fingerprintAll, fingerprint, FingerprintSet, sha256Hex, fromBuffer } from '../extension/engine/fingerprint.js';
 
 test('parseDomainList skips comments and junk, strips www', () => {
@@ -20,6 +20,23 @@ test('filterDomains drops popular and official domains, keeps the rest', () => {
     { popular: new Set(['google.com', 'blogspot.com']), official: ['microsoftonline.com', 'tiny-gov-site.gov.ph'] },
   );
   assert.deepEqual(kept, ['evil.blogspot.com', 'paypa1.com']);
+});
+
+test('filterUrls drops bare homepages of popular and official sites, keeps real paths', () => {
+  const kept = filterUrls(
+    ['amazon.com', 'www.google.com.br', 'notion.so', 'login.microsoftonline.com', 'microsoftonline.com:8443',
+      'amazon.com/gp/phish', 'notion.so?x=1', 'evil.com', 'sites.google.com/view/fake'],
+    { popular: new Set(['amazon.com', 'google.com.br', 'notion.so']), official: ['microsoftonline.com'] },
+  );
+  assert.deepEqual(kept, ['amazon.com/gp/phish', 'notion.so?x=1', 'evil.com', 'sites.google.com/view/fake']);
+});
+
+test('gates fail when a top or official homepage is on the URL list', async () => {
+  const urlSet = new FingerprintSet(await fingerprintAll(['amazon.com']));
+  const urlProbes = [{ url: 'amazon.com', fp: await fingerprint('amazon.com') }];
+  const args = { previous: null, counts: { domains: 5, urls: 5 }, domainSet: new FingerprintSet(), probes: [], urlProbes };
+  assert.deepEqual(checkGates({ ...args, urlSet }), ['amazon.com would be blocked (URL list)']);
+  assert.deepEqual(checkGates({ ...args, urlSet: new FingerprintSet() }), []);
 });
 
 test('gates catch big swings and blocked top sites', async () => {

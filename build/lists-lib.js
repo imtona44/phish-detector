@@ -34,18 +34,31 @@ export function parseUrlList(text) {
   return out;
 }
 
+// A host whose whole site must never be blocked by a list entry: popular or official.
+function protectedHost(host, popular, officialSet) {
+  const reg = registrableDomain(host);
+  if (!reg || popular.has(reg)) return true;
+  return hostLevels(host).some((level) => officialSet.has(level));
+}
+
 // Domain entries for popular or official sites are dropped (they'd block a whole real site).
 // Full-URL entries are kept elsewhere, so one listed page on a popular host still blocks.
 export function filterDomains(domains, { popular, official }) {
   const officialSet = new Set(official);
-  return domains.filter((d) => {
-    const reg = registrableDomain(d);
-    if (!reg || popular.has(reg)) return false;
-    return !hostLevels(d).some((level) => officialSet.has(level));
+  return domains.filter((d) => !protectedHost(d, popular, officialSet));
+}
+
+// A URL entry without a path or query (amazon.com) is a homepage: on a popular or official
+// site it would block the real site, so it is dropped. Entries with a real path are kept.
+export function filterUrls(urls, { popular, official }) {
+  const officialSet = new Set(official);
+  return urls.filter((u) => {
+    if (u.includes('/') || u.includes('?')) return true;
+    return !protectedHost(u.replace(/:\d+$/, ''), popular, officialSet);
   });
 }
 
-export function checkGates({ previous, counts, domainSet, probes }) {
+export function checkGates({ previous, counts, domainSet, probes, urlSet, urlProbes = [] }) {
   const failures = [];
   if (previous) {
     for (const key of ['domains', 'urls']) {
@@ -57,6 +70,7 @@ export function checkGates({ previous, counts, domainSet, probes }) {
     }
   }
   for (const { domain, fp } of probes) if (domainSet.has(fp)) failures.push(`${domain} would be blocked`);
+  for (const { url, fp } of urlProbes) if (urlSet.has(fp)) failures.push(`${url} would be blocked (URL list)`);
   return failures;
 }
 

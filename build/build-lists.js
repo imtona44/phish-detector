@@ -5,10 +5,10 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { SOURCES, fetchText, fetchTrancoTop } from './sources.js';
-import { parseDomainList, parseUrlList, filterDomains, checkGates, assembleRelease, downloadPrevious } from './lists-lib.js';
+import { parseDomainList, parseUrlList, filterDomains, filterUrls, checkGates, assembleRelease, downloadPrevious } from './lists-lib.js';
 import { registrableDomain } from '../extension/engine/domain.js';
 import { allOfficialDomains } from '../extension/engine/brands/index.js';
-import { fingerprintAll, fingerprint, FingerprintSet } from '../extension/engine/fingerprint.js';
+import { fingerprintAll, fingerprint, FingerprintSet, normalizeUrl } from '../extension/engine/fingerprint.js';
 
 const { values: args } = parseArgs({ options: { out: { type: 'string' }, previous: { type: 'string' } } });
 if (!args.out) throw new Error('--out is required');
@@ -23,20 +23,28 @@ const official = allOfficialDomains();
 const rawDomains = enabled.flatMap((s, i) => (s.kind === 'domains' ? parseDomainList(texts[i]) : []));
 const rawUrls = enabled.flatMap((s, i) => (s.kind === 'urls' ? parseUrlList(texts[i]) : []));
 const keptDomains = filterDomains([...new Set(rawDomains)], { popular: new Set(popularRegs), official });
-console.log(`Domains: ${rawDomains.length} raw → ${keptDomains.length} kept. URLs: ${rawUrls.length}.`);
+const keptUrls = filterUrls([...new Set(rawUrls)], { popular: new Set(popularRegs), official });
+console.log(`Domains: ${rawDomains.length} raw → ${keptDomains.length} kept. URLs: ${rawUrls.length} raw → ${keptUrls.length} kept.`);
 
 const domains = await fingerprintAll(keptDomains);
-const urls = await fingerprintAll(rawUrls);
+const urls = await fingerprintAll(keptUrls);
 const popular = await fingerprintAll(popularRegs);
 
 const previous = args.previous ? await downloadPrevious(args.previous) : null;
 const probeNames = [...new Set([...top.slice(0, 1000).map(registrableDomain).filter(Boolean), ...official])];
 const probes = await Promise.all(probeNames.map(async (domain) => ({ domain, fp: await fingerprint(domain) })));
+// Their homepages must not be on the URL list either (a path-less URL entry blocks the homepage).
+const urlProbes = await Promise.all(probeNames.map(async (domain) => {
+  const url = normalizeUrl(`https://${domain}/`);
+  return { url, fp: await fingerprint(url) };
+}));
 const failures = checkGates({
   previous: previous?.manifest ?? null,
   counts: { domains: domains.length, urls: urls.length },
   domainSet: new FingerprintSet(domains),
   probes,
+  urlSet: new FingerprintSet(urls),
+  urlProbes,
 });
 if (failures.length) {
   console.error(`Publish gates failed, keeping the previous list:\n  ${failures.join('\n  ')}`);
