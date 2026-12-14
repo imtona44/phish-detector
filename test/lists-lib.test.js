@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseDomainList, parseUrlList, filterDomains, filterUrls, checkGates, assembleRelease, REBASE_DELTA_RATIO } from '../build/lists-lib.js';
+import {
+  parseDomainList, parseUrlList, filterDomains, filterUrls, checkGates, assembleRelease, REBASE_DELTA_RATIO,
+  sourcesFreshness, downloadPrevious,
+} from '../build/lists-lib.js';
 import { fingerprintAll, fingerprint, FingerprintSet, sha256Hex, fromBuffer } from '../extension/engine/fingerprint.js';
 
 test('parseDomainList skips comments and junk, strips www', () => {
@@ -78,4 +81,39 @@ test('assembleRelease: fresh base, then a delta against it', async () => {
   const allNew = await fingerprintAll(['v.com', 'w.com', 'x.com', 'y.com', 'z.com']);
   const third = await assembleRelease({ now: day1later, domains: allNew, urls, popular, previous, sources });
   assert.equal(third.manifest.delta, null, `changes above ${REBASE_DELTA_RATIO} force a new base`);
+});
+
+test('sourcesUpdated moves only when a source changes, and a week without change is stale', () => {
+  const day = 24 * 3600 * 1000;
+  const t0 = new Date('2026-12-01T00:00:00Z');
+  const a = [{ url: 'u1', sha256: 'aa' }, { url: 'u2', sha256: 'bb' }];
+  assert.deepEqual(sourcesFreshness({ now: t0, sources: a, previous: null }), { sourcesUpdated: t0.toISOString(), stale: false });
+
+  const previous = { created: '2026-12-01T00:00:00Z', sourcesUpdated: '2026-12-01T00:00:00Z', sources: a };
+  const t1 = new Date(t0.getTime() + 3 * day);
+  assert.deepEqual(sourcesFreshness({ now: t1, sources: a, previous }), { sourcesUpdated: previous.sourcesUpdated, stale: false });
+  const changed = [{ url: 'u1', sha256: 'aa' }, { url: 'u2', sha256: 'cc' }];
+  assert.deepEqual(sourcesFreshness({ now: t1, sources: changed, previous }), { sourcesUpdated: t1.toISOString(), stale: false });
+
+  const t8 = new Date(t0.getTime() + 8 * day);
+  assert.deepEqual(sourcesFreshness({ now: t8, sources: a, previous }), { sourcesUpdated: previous.sourcesUpdated, stale: true });
+  // An older manifest without checksums or sourcesUpdated counts as changed content.
+  const old = { created: '2026-11-01T00:00:00Z', sources: [{ url: 'u1' }, { url: 'u2' }] };
+  assert.equal(sourcesFreshness({ now: t8, sources: a, previous: old }).sourcesUpdated, t8.toISOString());
+});
+
+test('assembleRelease records sourcesUpdated', async () => {
+  const empty = await fingerprintAll([]);
+  const { manifest } = await assembleRelease({
+    now: new Date('2026-12-13T03:00:00Z'), domains: empty, urls: empty, popular: empty, previous: null,
+    sources: [{ name: 's', url: 'u', license: 'l', sha256: 'aa' }], sourcesUpdated: '2026-12-12T00:00:00Z',
+  });
+  assert.equal(manifest.sourcesUpdated, '2026-12-12T00:00:00Z');
+  assert.equal(manifest.sources[0].sha256, 'aa');
+});
+
+test('a missing previous release is only accepted for the first publish', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => new Response('not found', { status: 404 }));
+  await assert.rejects(downloadPrevious('https://example.test/lists/'), /first publish/);
+  assert.equal(await downloadPrevious('https://example.test/lists/', { allowFirstPublish: true }), null);
 });

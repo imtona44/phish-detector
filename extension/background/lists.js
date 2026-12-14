@@ -5,6 +5,11 @@ import { hostLevels, registrableDomain } from '../engine/domain.js';
 import { idbGet, idbPut } from './idb.js';
 import { LIST_BASE_URL } from '../config.js';
 
+// Two IndexedDB keys: the merged sets every check needs ('lists', read on each service-worker
+// start), and the delta bases only an update needs ('lists-base'), so a cold start reads half as much.
+const HOT = 'lists';
+const BASES = 'lists-base';
+
 let state = { record: null, domains: new FingerprintSet(), urls: new FingerprintSet(), popular: new FingerprintSet() };
 
 export function planUpdate(stored, manifest) {
@@ -27,12 +32,17 @@ function useRecord(record) {
 }
 
 export async function init() {
-  const record = await idbGet('lists');
-  if (record) {
+  let record = null;
+  try {
+    record = await idbGet(HOT);
+  } catch (e) {
+    console.warn('Reading the stored list failed; starting with the bundled popular list', e);
+  }
+  if (record?.domains) {
     useRecord(record);
     return;
   }
-  // First run: no list yet, but the top-100k safeguard must work from the first page.
+  // First run (or unreadable storage): no list yet, but the top-100k safeguard must work from the first page.
   try {
     const res = await fetch(chrome.runtime.getURL('data/popular.bin'));
     state.popular = new FingerprintSet(fromBuffer(await res.arrayBuffer()));
@@ -59,14 +69,19 @@ export async function update() {
   const stored = state.record;
   const plan = planUpdate(stored, manifest);
   if (!plan) return false;
+  let bases = null;
+  if (!plan.needBase) {
+    bases = await idbGet(BASES).catch(() => null);
+    if (bases?.baseId !== manifest.base.id) plan.needBase = true; // bases missing or out of step
+  }
 
   const get = async (meta) => {
     const bytes = new Uint8Array(await (await fetchOk(base + meta.file)).arrayBuffer());
     await verify(bytes, meta);
     return fromBuffer(bytes);
   };
-  const domainsBase = plan.needBase ? await get(manifest.base.files.domains) : stored.domainsBase;
-  const urlsBase = plan.needBase ? await get(manifest.base.files.urls) : stored.urlsBase;
+  const domainsBase = plan.needBase ? await get(manifest.base.files.domains) : bases.domainsBase;
+  const urlsBase = plan.needBase ? await get(manifest.base.files.urls) : bases.urlsBase;
   let domains = domainsBase;
   let urls = urlsBase;
   if (manifest.delta) {
@@ -79,12 +94,15 @@ export async function update() {
   const record = {
     version: manifest.version,
     created: manifest.created,
+    sourcesUpdated: manifest.sourcesUpdated ?? manifest.created,
     baseId: manifest.base.id,
     popularSha: manifest.popular.sha256,
-    domainsBase, urlsBase, domains, urls, popular,
+    domains, urls, popular,
     counts: manifest.counts,
   };
-  await idbPut('lists', record);
+  // Bases first: the hot record's baseId then never points at bases that weren't written.
+  if (plan.needBase) await idbPut(BASES, { baseId: manifest.base.id, domainsBase, urlsBase });
+  await idbPut(HOT, record);
   useRecord(record);
   return true;
 }
@@ -105,5 +123,6 @@ export async function isPopular(host) {
 
 export function status() {
   const r = state.record;
-  return r ? { created: r.created, count: r.counts.domains + r.counts.urls } : null;
+  // "Updated" = when the sources last changed, not when the build last ran (a stuck source shows its age).
+  return r ? { updated: r.sourcesUpdated ?? r.created, count: r.counts.domains + r.counts.urls } : null;
 }
