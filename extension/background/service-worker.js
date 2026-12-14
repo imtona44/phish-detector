@@ -2,10 +2,10 @@ import { evaluate } from './evaluate.js';
 import * as lists from './lists.js';
 import * as allowlist from './allowlist.js';
 import { createDedupe } from './dedupe.js';
+import { createNavigationCheck, isWeb } from './navigation.js';
 
 const BLOCK_PAGE = chrome.runtime.getURL('ui/block.html');
 const EXTENSION_ORIGIN = chrome.runtime.getURL('');
-const isWeb = (url) => /^https?:/i.test(url ?? '');
 const ready = lists.init().catch((e) => console.error('Loading lists failed', e));
 
 // ---- List updates: every 3 hours, and shortly after install/startup ----
@@ -39,13 +39,17 @@ function showBlockPage(tabId, url, verdict, moment) {
 
 // ---- Moment 1: before a page loads. Also run on the committed and updated URL, because
 // onBeforeNavigate is not guaranteed to fire for the end of a redirect chain or a prerender activation. ----
-async function checkNavigation(tabId, url) {
-  if (!isWeb(url) || !dedupe.claim(tabId, url)) return; // claim before any await
-  await ready;
-  if (await allowlist.isAllowed(url)) return;
-  const verdict = await evaluate({ href: url, moment: 1, lists });
-  if (verdict.action === 'block') await showBlockPage(tabId, url, verdict, 1);
-}
+const checkNavigation = createNavigationCheck({
+  dedupe,
+  ready,
+  isAllowed: (url) => allowlist.isAllowed(url),
+  evaluate: (url) => evaluate({ href: url, moment: 1, lists }),
+  showBlockPage,
+  currentUrl: async (tabId) => {
+    const tab = await chrome.tabs.get(tabId);
+    return tab.pendingUrl || tab.url;
+  },
+});
 
 const guarded = (fn) => async (...args) => {
   try {
@@ -65,7 +69,7 @@ chrome.webNavigation.onCommitted.addListener(guarded(async ({ tabId, frameId, ur
   if (frameId !== 0 || documentLifecycle === 'prerender') return;
   // The block page is open: the next visit must always be re-checked.
   if (url.startsWith(BLOCK_PAGE)) dedupe.forget(tabId);
-  await checkNavigation(tabId, url);
+  await checkNavigation(tabId, url, { verifyTab: true });
   const allowed = isWeb(url) && (await allowlist.isAllowed(url));
   await chrome.action.setBadgeText({ tabId, text: allowed ? '!' : '' });
   if (allowed) await chrome.action.setBadgeBackgroundColor({ tabId, color: '#d93025' });
@@ -73,7 +77,7 @@ chrome.webNavigation.onCommitted.addListener(guarded(async ({ tabId, frameId, ur
 
 // Covers prerender activation and any URL change after commit.
 chrome.tabs.onUpdated.addListener(guarded(async (tabId, changeInfo) => {
-  if (changeInfo.url) await checkNavigation(tabId, changeInfo.url);
+  if (changeInfo.url) await checkNavigation(tabId, changeInfo.url, { verifyTab: true });
 }));
 
 // ---- Messages: moment 2 from content scripts; allow/revoke/status from extension pages ----
