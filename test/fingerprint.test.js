@@ -2,8 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   normalizeDomain, normalizeUrl, fingerprint, fingerprintAll, sortedUnique, FingerprintSet,
-  diff, applyDelta, toBuffer, fromBuffer, sha256Hex,
+  diff, applyDelta, toBuffer, fromBuffer, sha256Hex, hasScheme,
 } from '../extension/engine/fingerprint.js';
+
+test('normalizeUrl edge cases', () => {
+  assert.equal(normalizeUrl('evil.com/r?u=http://x.com'), 'evil.com/r?u=http://x.com');
+  assert.equal(normalizeUrl('https://evil.com:80/a'), normalizeUrl('http://evil.com/a'));
+  assert.equal(normalizeUrl('http://evil.com:443/a'), 'evil.com/a');
+  assert.equal(normalizeUrl('https://evil.com//'), 'evil.com');
+  assert.equal(normalizeUrl('https://evil.com/a//'), 'evil.com/a');
+  assert.equal(hasScheme('HTTP://x'), true);
+  assert.equal(hasScheme('x.com/?u=http://y'), false);
+});
 
 test('normalization', () => {
   assert.equal(normalizeDomain('WWW.Evil.COM.'), 'evil.com');

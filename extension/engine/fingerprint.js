@@ -4,11 +4,13 @@
 
 export const normalizeDomain = (d) => d.toLowerCase().replace(/\.$/, '').replace(/^www\./, '');
 
+export const hasScheme = (s) => /^[a-z][a-z0-9+.-]*:\/\//i.test(s);
+
 export function normalizeUrl(href) {
-  const u = new URL(href.includes('://') ? href : `http://${href}`);
+  const u = new URL(hasScheme(href) ? href : `http://${href}`);
   const host = normalizeDomain(u.hostname);
-  const port = u.port ? `:${u.port}` : '';
-  const path = u.pathname === '/' ? '' : u.pathname.replace(/\/$/, '');
+  const port = u.port && u.port !== '80' && u.port !== '443' ? `:${u.port}` : '';
+  const path = u.pathname.replace(/\/+$/, '');
   return `${host}${port}${path}${u.search}`;
 }
 
