@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pageEvidence, containsWord } from '../extension/engine/evidence.js';
+import { BRANDS } from '../extension/engine/brands/index.js';
 
 const facts = (over = {}) => ({ title: '', headings: [], formAction: null, ...over });
 const codes = (f, href) => pageEvidence(f, href).map((e) => e.code);
@@ -17,12 +18,44 @@ test('brand words inside other words, and the brand on its own sites, are fine',
   assert.deepEqual(codes(facts({ title: 'Google' }), 'https://www.youtube.com/'), []);
 });
 
+test('brands named like ordinary words only match with their exact capitalization', () => {
+  for (const title of ['Zoom in on the map', 'Steam cleaning tips', 'Apple pie recipe', 'Visa application', 'Kraken lore']) {
+    assert.deepEqual(codes(facts({ title: title.toLowerCase() }), 'https://example.org/'), [], title);
+  }
+  assert.deepEqual(codes(facts({ title: 'the chase is on' }), 'https://example.org/'), []);
+  assert.deepEqual(codes(facts({ title: 'Sign in to Zoom' }), 'https://zoom-meeting.example/'), ['brand-in-page']);
+  assert.deepEqual(codes(facts({ headings: ['Chase Online'] }), 'https://example.org/'), ['brand-in-page']);
+  assert.deepEqual(codes(facts({ title: 'paypal login' }), 'https://example.org/'), ['brand-in-page']); // invented names stay case-insensitive
+  for (const key of ['zoom', 'slack', 'steam', 'chase', 'visa', 'apple', 'kraken', 'paymaya', 'citi', 'discord', 'booking', 'shopee']) {
+    assert.equal(BRANDS[key].caseSensitiveName, true, key);
+  }
+});
+
+test('single sign-on buttons are not a claim to be the brand', () => {
+  for (const heading of ['Sign in with Google', 'Continue with Apple', 'Log in with Facebook', 'Login with PayPal']) {
+    assert.deepEqual(codes(facts({ headings: [heading] }), 'https://example.org/'), [], heading);
+  }
+  assert.deepEqual(codes(facts({ headings: ['Continue with Apple', 'Apple ID'] }), 'https://example.org/'), ['brand-in-page']);
+});
+
 test('form sending data to another site', () => {
   const [e] = pageEvidence(facts({ formAction: 'https://collector.evil.example/steal' }), 'https://example.org/login');
   assert.equal(e.code, 'form-elsewhere');
   assert.equal(e.params.target, 'collector.evil.example');
   assert.deepEqual(codes(facts({ formAction: '/login' }), 'https://example.org/'), []);
   assert.deepEqual(codes(facts({ formAction: 'https://login.live.com/post' }), 'https://login.microsoftonline.com/'), []);
+});
+
+test('forms posting to popular, official, payment or identity providers are fine', () => {
+  const at = (formAction, options) => pageEvidence(facts({ formAction }), 'https://small-shop.example/checkout', options).map((e) => e.code);
+  for (const target of ['https://checkout.stripe.com/pay', 'https://www.paypal.com/cgi-bin/webscr', 'https://api.xendit.co/x',
+    'https://login.microsoftonline.com/common/oauth2', 'https://accounts.google.com/o/oauth2', 'https://dev-1.okta.com/login',
+    'https://secure.payfort.com/x', 'https://appleid.apple.com/auth']) {
+    assert.deepEqual(at(target), [], target);
+  }
+  const isPopularTarget = (host) => host === 'shopify.com';
+  assert.deepEqual(at('https://shopify.com/checkout', { isPopularTarget }), []);
+  assert.deepEqual(at('https://collector.evil.example/x', { isPopularTarget }), ['form-elsewhere']);
 });
 
 test('a malformed form action is ignored, other evidence survives', () => {

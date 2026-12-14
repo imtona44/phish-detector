@@ -42,6 +42,15 @@ test('hard evidence blocks at moment 2 too', async () => {
   assert.equal(v.action, 'block');
 });
 
+test('a form posting to a popular site is not evidence', async () => {
+  const lists = fakeLists({ popular: ['shop.bigplatform.example'] });
+  const at = (formAction) => evaluate({ href: 'https://tiny-store.example/pay', facts: { title: 'Checkout', headings: [], formAction }, moment: 2, lists });
+  assert.equal((await at('https://shop.bigplatform.example/cart')).action, 'allow');
+  const v = await at('https://collector.evil.example/x');
+  assert.equal(v.action, 'block');
+  assert.deepEqual(v.evidence.map((e) => e.code), ['form-elsewhere']);
+});
+
 test('popular sites never block at moment 2 without a list match', async () => {
   const v = await evaluate({ href: 'https://mobile.de/login', facts, moment: 2, lists: fakeLists({ popular: ['mobile.de'] }) });
   assert.equal(v.action, 'allow');

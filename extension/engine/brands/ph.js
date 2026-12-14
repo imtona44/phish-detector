@@ -1,30 +1,30 @@
 // Philippines: e-wallets, banks, government agencies, shopping and delivery that scams copy.
-// Format is described in brands/README.md.
+// Format is described in README.md.
 
 export default {
   // E-wallets
   gcash: { name: 'GCash', domains: ['gcash.com'] },
   // Key is "paymaya", not "maya": "maya" is a common word and name, so it would cause false alarms.
-  paymaya: { name: 'Maya', aliases: ['PayMaya'], domains: ['maya.ph', 'paymaya.com'] },
+  paymaya: { name: 'Maya', caseSensitiveName: true, aliases: ['PayMaya'], domains: ['maya.ph', 'paymaya.com'] },
 
   // Banks
   bdo: { name: 'BDO', domains: ['bdo.com.ph'] },
   bpi: { name: 'BPI', domains: ['bpi.com.ph'] },
   metrobank: { name: 'Metrobank', unrelated: ['metrobank.plc.uk'], domains: ['metrobank.com.ph'] },
-  landbank: { name: 'Landbank', unrelated: ['landbank.com.tw'], domains: ['landbank.com'] },
+  landbank: { name: 'Landbank', caseSensitiveName: true, unrelated: ['landbank.com.tw'], domains: ['landbank.com'] },
   unionbank: { name: 'UnionBank', unrelated: ['unionbank.com'], domains: ['unionbankph.com'] },
-  securitybank: { name: 'Security Bank', domains: ['securitybank.com'] },
+  securitybank: { name: 'Security Bank', caseSensitiveName: true, domains: ['securitybank.com'] },
   pnb: { name: 'PNB', aliases: ['Philippine National Bank'], domains: ['pnb.com.ph'] },
 
   // Government
-  sss: { name: 'SSS', aliases: ['Social Security System'], domains: ['sss.gov.ph'] },
+  sss: { name: 'SSS', caseSensitiveName: true, aliases: ['Social Security System'], domains: ['sss.gov.ph'] },
   pagibig: { name: 'Pag-IBIG', domains: ['pagibigfund.gov.ph'] },
   philhealth: { name: 'PhilHealth', domains: ['philhealth.gov.ph'] },
-  bir: { name: 'BIR', aliases: ['Bureau of Internal Revenue'], domains: ['bir.gov.ph'] },
-  lto: { name: 'LTO', aliases: ['Land Transportation Office'], domains: ['lto.gov.ph'] },
+  bir: { name: 'BIR', caseSensitiveName: true, aliases: ['Bureau of Internal Revenue'], domains: ['bir.gov.ph'] },
+  lto: { name: 'LTO', caseSensitiveName: true, aliases: ['Land Transportation Office'], domains: ['lto.gov.ph'] },
 
   // Shopping and delivery
-  shopee: { name: 'Shopee', typos: false, countrySites: true, domains: ['shopee.ph'] },
+  shopee: { name: 'Shopee', caseSensitiveName: true, typos: false, countrySites: true, domains: ['shopee.ph'] },
   lazada: { name: 'Lazada', countrySites: true, domains: ['lazada.com.ph'] },
   lbc: { name: 'LBC Express', typos: false, aliases: ['LBC'], domains: ['lbcexpress.com'] },
 };

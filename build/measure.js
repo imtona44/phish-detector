@@ -1,7 +1,8 @@
 // Release gate (spec section 5). Exit code 1 means: don't release.
 //  1. Tranco top 100k: must produce 0 blocks.
-//  2. Tranco ranks 100k–1M: blocks must stay at or below 0.05%; each one is listed for review.
-//  3. Rules-only catch rate on listed phishing links (stand-in for "not yet listed"), reported only.
+//  2. Tranco ranks 100k–1M, on open (moment 1): blocks must stay at or below 0.05%; each one is listed for review.
+//  3. Tranco ranks 100k–1M, at a sensitive field (moment 2, URL signals only): at or below 0.10%; listed by check.
+//  4. Rules-only catch rate on listed phishing links (stand-in for "not yet listed"), reported only.
 import { fetchTrancoTop, fetchText, SOURCES } from './sources.js';
 import { parseUrlList } from './lists-lib.js';
 import { registrableDomain } from '../extension/engine/domain.js';
@@ -9,6 +10,7 @@ import { urlEvidence } from '../extension/engine/evidence.js';
 import { decide } from '../extension/engine/verdict.js';
 
 export const MAX_FALSE_BLOCK_RATE = 0.0005;
+export const MAX_FIELD_FALSE_BLOCK_RATE = 0.001;
 const pct = (n, total) => `${((100 * n) / total).toFixed(2)}%`;
 
 const top = await fetchTrancoTop(1_000_000);
@@ -20,16 +22,29 @@ function verdictFor(href, moment) {
   return decide({ evidence: urlEvidence(href, { popular: isPopular }), popular: isPopular, moment });
 }
 
-const blocked = (domains) => domains.filter((d) => verdictFor(`https://${d}/`, 1).action === 'block');
-const topBlocks = blocked(top.slice(0, 100_000));
+const blocked = (domains, moment) => domains
+  .map((d) => ({ d, verdict: verdictFor(`https://${d}/`, moment) }))
+  .filter(({ verdict }) => verdict.action === 'block');
+const topBlocks = blocked(top.slice(0, 100_000), 1);
 const tail = top.slice(100_000);
-const tailBlocks = blocked(tail);
+const tailBlocks = blocked(tail, 1);
 const rate = tailBlocks.length / tail.length;
 
 console.log(`Top 100k: ${topBlocks.length} blocks (must be 0)`);
-console.log(`Ranks 100k–1M: ${tailBlocks.length} of ${tail.length} blocked (${pct(tailBlocks.length, tail.length)}, limit ${MAX_FALSE_BLOCK_RATE * 100}%)`);
-for (const d of tailBlocks) {
-  console.log(`  ${d}  ${verdictFor(`https://${d}/`, 1).evidence.map((e) => `${e.code}:${e.params.brand ?? ''}`).join(' ')}`);
+console.log(`Ranks 100k–1M, on open: ${tailBlocks.length} of ${tail.length} blocked (${pct(tailBlocks.length, tail.length)}, limit ${MAX_FALSE_BLOCK_RATE * 100}%)`);
+for (const { d, verdict } of tailBlocks) {
+  console.log(`  ${d}  ${verdict.evidence.map((e) => `${e.code}:${e.params.brand ?? ''}`).join(' ')}`);
+}
+
+const fieldBlocks = blocked(tail, 2);
+const fieldRate = fieldBlocks.length / tail.length;
+console.log(`Ranks 100k–1M, at a sensitive field (URL signals only): ${fieldBlocks.length} of ${tail.length} blocked (${pct(fieldBlocks.length, tail.length)}, limit ${MAX_FIELD_FALSE_BLOCK_RATE * 100}%)`);
+const byCode = new Map();
+for (const { d, verdict } of fieldBlocks) {
+  for (const code of new Set(verdict.evidence.map((e) => e.code))) byCode.set(code, [...(byCode.get(code) ?? []), d]);
+}
+for (const [code, domains] of [...byCode].sort((a, b) => b[1].length - a[1].length)) {
+  console.log(`  ${code} (${domains.length}): ${domains.join(' ')}`);
 }
 
 const linksSource = SOURCES.find((s) => s.kind === 'urls');
@@ -38,7 +53,7 @@ const onOpen = links.filter((u) => verdictFor(`http://${u}`, 1).action === 'bloc
 const atField = links.filter((u) => verdictFor(`http://${u}`, 2).action === 'block').length;
 console.log(`Rules only, ${links.length} phishing links: ${pct(onOpen, links.length)} blocked on open; ${pct(atField, links.length)} by the time a sensitive field is used (URL signals only, so a lower bound).`);
 
-if (topBlocks.length > 0 || rate > MAX_FALSE_BLOCK_RATE) {
+if (topBlocks.length > 0 || rate > MAX_FALSE_BLOCK_RATE || fieldRate > MAX_FIELD_FALSE_BLOCK_RATE) {
   console.error('Release gate FAILED');
   process.exitCode = 1;
 } else {

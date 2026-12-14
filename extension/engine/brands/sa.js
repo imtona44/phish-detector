@@ -1,5 +1,5 @@
 // Saudi Arabia: government services, banks, telecom and delivery that scams copy.
-// Format is described in brands/README.md.
+// Format is described in README.md.
 
 export default {
   // Government

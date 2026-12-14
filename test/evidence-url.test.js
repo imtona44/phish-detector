@@ -79,7 +79,18 @@ test('fake government addresses, IPs and punycode are risk evidence', () => {
   only('https://absher-gov.com/', 'fake-gov', 'risk');
   only('https://absher-gov.com/', 'brand-with-words', 'risk');
   only('http://192.168.4.20/login', 'ip-host', 'risk');
-  only('https://xn--pypal-4ve.com/', 'punycode', 'risk');
+  only('https://xn--pypal-4ve.com/', 'punycode', 'risk'); // pаypal with a Cyrillic а
+});
+
+test('punycode only counts when it mixes scripts or imitates a brand', () => {
+  only('https://xn--80ak6aa92e.com/', 'punycode', 'risk'); // аррӏе, all Cyrillic, reads as apple
+  only('https://xn--paypl-0qa.com/', 'punycode', 'risk'); // paypál, Latin with an accent
+  only('https://xn--secure-pypal-49j.com/', 'punycode', 'risk'); // brand inside a longer label
+  only('https://xn--bnk-6cd.com/', 'punycode', 'risk'); // Latin mixed with Cyrillic, no brand
+  for (const host of ['مثال.com', 'ไทย.com', '例え.jp', 'münchen.de', 'сайт.рф']) {
+    const href = new URL(`https://${host}/`).href; // the browser hands over the xn-- form
+    assert.deepEqual(ev(href).filter((e) => e.code === 'punycode'), [], host);
+  }
 });
 
 test('popular sites skip brand rules', () => {

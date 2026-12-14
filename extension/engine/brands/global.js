@@ -1,17 +1,17 @@
-// Global brands most often copied by phishing sites. Format is described in brands/README.md.
+// Global brands most often copied by phishing sites. Format is described in README.md.
 // Sources: most-impersonated-brand reports (OpenPhish, PhishTank, vendor reports).
 
 export default {
   // Tech and email
   microsoft: { name: 'Microsoft', domains: ['microsoft.com', 'microsoftonline.com', 'live.com', 'outlook.com', 'office.com', 'office365.com', 'microsoft365.com', 'msn.com', 'bing.com', 'skype.com', 'xbox.com', 'azure.com', 'microsoft.us', 'microsoftonline.us', 'office365.us', 'microsoft.de', 'microsoft.cn', 'microsoft.co.il', 'microsoft.design', 'microsoftonline.de', 'office365.de'] },
   google: { name: 'Google', countrySites: true, domains: ['google.com', 'gmail.com', 'youtube.com'] },
-  apple: { name: 'Apple', countrySites: true, domains: ['apple.com', 'icloud.com', 'apple.co', 'apple.news'] },
+  apple: { name: 'Apple', caseSensitiveName: true, countrySites: true, domains: ['apple.com', 'icloud.com', 'apple.co', 'apple.news'] },
   yahoo: { name: 'Yahoo', countrySites: true, domains: ['yahoo.com', 'yahoo.net', 'yahoo.cloud'] },
   adobe: { name: 'Adobe', domains: ['adobe.com', 'adobe.io', 'adobe.net', 'adobe.fr'] },
   dropbox: { name: 'Dropbox', domains: ['dropbox.com'] },
   docusign: { name: 'DocuSign', domains: ['docusign.com', 'docusign.net'] },
-  zoom: { name: 'Zoom', domains: ['zoom.us', 'zoom.com'] },
-  slack: { name: 'Slack', domains: ['slack.com', 'slack.engineering', 'slack.help'] },
+  zoom: { name: 'Zoom', caseSensitiveName: true, domains: ['zoom.us', 'zoom.com'] },
+  slack: { name: 'Slack', caseSensitiveName: true, domains: ['slack.com', 'slack.engineering', 'slack.help'] },
   github: { name: 'GitHub', domains: ['github.com', 'github.blog', 'github.community', 'github.careers', 'github.net'] },
 
   // Social and messaging
@@ -22,8 +22,8 @@ export default {
   linkedin: { name: 'LinkedIn', domains: ['linkedin.com'] },
   tiktok: { name: 'TikTok', domains: ['tiktok.com', 'tiktokv.com', 'tiktokv.us', 'tiktokv.eu', 'tiktokw.us', 'tiktokw.eu'] },
   snapchat: { name: 'Snapchat', domains: ['snapchat.com'] },
-  discord: { name: 'Discord', domains: ['discord.com', 'discord.gg', 'discordapp.com', 'discordapp.net', 'discord.media', 'discord.gift', 'discord.gifts', 'discord.new', 'discord.dev', 'discord.design'] },
-  telegram: { name: 'Telegram', typos: false, domains: ['telegram.org', 't.me', 'telegram.me', 'telegra.ph'] },
+  discord: { name: 'Discord', caseSensitiveName: true, domains: ['discord.com', 'discord.gg', 'discordapp.com', 'discordapp.net', 'discord.media', 'discord.gift', 'discord.gifts', 'discord.new', 'discord.dev', 'discord.design'] },
+  telegram: { name: 'Telegram', caseSensitiveName: true, typos: false, domains: ['telegram.org', 't.me', 'telegram.me', 'telegra.ph'] },
 
   // Shopping, streaming, gaming
   amazon: { name: 'Amazon', countrySites: true, domains: ['amazon.com', 'amazon.co.uk', 'amazon.de', 'amazon.fr', 'amazon.it', 'amazon.es', 'amazon.ca', 'amazon.co.jp', 'amazon.in', 'amazon.com.au', 'amazon.com.br'] },
@@ -31,10 +31,10 @@ export default {
   walmart: { name: 'Walmart', countrySites: true, domains: ['walmart.com', 'wal-mart.com'] },
   netflix: { name: 'Netflix', domains: ['netflix.com', 'netflix.net'] },
   spotify: { name: 'Spotify', domains: ['spotify.com', 'spotify.net', 'spotify.dev', 'spotify.design'] },
-  steam: { name: 'Steam', domains: ['steampowered.com', 'steamcommunity.com'] },
+  steam: { name: 'Steam', caseSensitiveName: true, domains: ['steampowered.com', 'steamcommunity.com'] },
   roblox: { name: 'Roblox', domains: ['roblox.com'] },
-  epicgames: { name: 'Epic Games', domains: ['epicgames.com', 'epicgames.dev'] },
-  booking: { name: 'Booking.com', countrySites: true, typos: false, domains: ['booking.com'] },
+  epicgames: { name: 'Epic Games', caseSensitiveName: true, domains: ['epicgames.com', 'epicgames.dev'] },
+  booking: { name: 'Booking.com', caseSensitiveName: true, countrySites: true, typos: false, domains: ['booking.com'] },
   airbnb: { name: 'Airbnb', countrySites: true, domains: ['airbnb.com'] },
 
   // Delivery
@@ -44,20 +44,20 @@ export default {
 
   // Banks and payments
   paypal: { name: 'PayPal', domains: ['paypal.com', 'paypal.me', 'paypal.de', 'paypal.fr', 'paypal.es', 'paypal.it', 'paypal.co.uk', 'paypal.com.au', 'paypal.cn'] },
-  chase: { name: 'Chase', domains: ['chase.com'] },
+  chase: { name: 'Chase', caseSensitiveName: true, domains: ['chase.com'] },
   wellsfargo: { name: 'Wells Fargo', domains: ['wellsfargo.com'] },
   bankofamerica: { name: 'Bank of America', domains: ['bankofamerica.com'] },
-  citi: { name: 'Citi', domains: ['citi.com', 'citibank.com'] },
-  capitalone: { name: 'Capital One', domains: ['capitalone.com'] },
+  citi: { name: 'Citi', caseSensitiveName: true, domains: ['citi.com', 'citibank.com'] },
+  capitalone: { name: 'Capital One', caseSensitiveName: true, domains: ['capitalone.com'] },
   americanexpress: { name: 'American Express', domains: ['americanexpress.com', 'americanexpress.co.in'] },
   hsbc: { name: 'HSBC', countrySites: true, domains: ['hsbc.com', 'hsbc.co.uk'] },
-  visa: { name: 'Visa', domains: ['visa.com'] },
-  mastercard: { name: 'Mastercard', domains: ['mastercard.com', 'mastercard.com.au', 'mastercard.co.uk', 'mastercard.co.jp', 'mastercard.com.br', 'mastercard.pl', 'mastercard.ua', 'mastercard.rs', 'mastercard.co.in'] },
-  stripe: { name: 'Stripe', typos: false, domains: ['stripe.com', 'stripe.network', 'stripe.dev', 'stripe.press'] },
+  visa: { name: 'Visa', caseSensitiveName: true, domains: ['visa.com'] },
+  mastercard: { name: 'Mastercard', caseSensitiveName: true, domains: ['mastercard.com', 'mastercard.com.au', 'mastercard.co.uk', 'mastercard.co.jp', 'mastercard.com.br', 'mastercard.pl', 'mastercard.ua', 'mastercard.rs', 'mastercard.co.in'] },
+  stripe: { name: 'Stripe', caseSensitiveName: true, typos: false, domains: ['stripe.com', 'stripe.network', 'stripe.dev', 'stripe.press'] },
 
   // Crypto
   coinbase: { name: 'Coinbase', domains: ['coinbase.com'] },
   binance: { name: 'Binance', typos: false, domains: ['binance.com', 'binance.info', 'binance.me', 'binance.tr', 'binance.th'] },
-  kraken: { name: 'Kraken', unrelated: ['kraken.io', 'kraken.tech', 'kraken.pl'], domains: ['kraken.com'] },
+  kraken: { name: 'Kraken', caseSensitiveName: true, unrelated: ['kraken.io', 'kraken.tech', 'kraken.pl'], domains: ['kraken.com'] },
   metamask: { name: 'MetaMask', domains: ['metamask.io'] },
 };

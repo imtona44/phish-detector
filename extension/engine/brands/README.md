@@ -14,6 +14,7 @@ gcash: {                    // key: the word attackers fake in domains (gcash-ve
   typos: false,             // optional: skip one-letter-typo matching (mobil.se vs Mobily); homoglyphs (mobi1y) still match
   unrelated: ['kraken.io'],  // optional: domains of a different company with the same name; brand rules skip them
   excludeWords: ['messenger'], // optional: official labels that are ordinary words, not brand words
+  caseSensitiveName: true,  // optional: name and aliases only match in page titles with this exact capitalization
 },
 ```
 
@@ -23,6 +24,8 @@ gcash: {                    // key: the word attackers fake in domains (gcash-ve
 - **Prefer listing real country domains** (paypal.de) in `domains` over `countrySites`; use `countrySites` only when the set is open-ended (airbnb, amazon).
 - **`typos: false`** is for brands whose key is an ordinary word or close to one (`mobily`, `booking`, `shopee`): their one-letter
   typos are mostly innocent sites (mobile.org, cooking.com). Leave it on for invented names (`google`, `instagram`).
+- **`caseSensitiveName: true`** is for names that are ordinary words or acronyms (Zoom, Steam, Chase, Visa, BIR):
+  "Zoom" in a title points at the brand, "zoom in" doesn't.
 - **Don't list free hosting** (`github.io`, `blob.core.windows.net`, `web.app`, `pages.dev`): anyone can host
   phishing there, so being on them proves nothing.
 
