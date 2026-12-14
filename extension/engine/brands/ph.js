@@ -10,9 +10,9 @@ export default {
   // Banks
   bdo: { name: 'BDO', domains: ['bdo.com.ph'] },
   bpi: { name: 'BPI', domains: ['bpi.com.ph'] },
-  metrobank: { name: 'Metrobank', domains: ['metrobank.com.ph'] },
-  landbank: { name: 'Landbank', domains: ['landbank.com'] },
-  unionbank: { name: 'UnionBank', domains: ['unionbankph.com'] },
+  metrobank: { name: 'Metrobank', countrySites: true, domains: ['metrobank.com.ph'] },
+  landbank: { name: 'Landbank', countrySites: true, domains: ['landbank.com'] },
+  unionbank: { name: 'UnionBank', countrySites: true, domains: ['unionbankph.com'] },
   securitybank: { name: 'Security Bank', domains: ['securitybank.com'] },
   pnb: { name: 'PNB', aliases: ['Philippine National Bank'], domains: ['pnb.com.ph'] },
 
@@ -24,7 +24,7 @@ export default {
   lto: { name: 'LTO', aliases: ['Land Transportation Office'], domains: ['lto.gov.ph'] },
 
   // Shopping and delivery
-  shopee: { name: 'Shopee', countrySites: true, domains: ['shopee.ph'] },
+  shopee: { name: 'Shopee', typos: false, countrySites: true, domains: ['shopee.ph'] },
   lazada: { name: 'Lazada', countrySites: true, domains: ['lazada.com.ph'] },
-  lbc: { name: 'LBC Express', aliases: ['LBC'], domains: ['lbcexpress.com'] },
+  lbc: { name: 'LBC Express', typos: false, aliases: ['LBC'], domains: ['lbcexpress.com'] },
 };

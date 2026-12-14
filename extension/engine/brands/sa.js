@@ -13,12 +13,12 @@ export default {
   alrajhi: { name: 'Al Rajhi Bank', aliases: ['Al Rajhi', 'الراجحي'], domains: ['alrajhibank.com.sa'] },
   alahli: { name: 'SNB', aliases: ['AlAhli', 'Saudi National Bank', 'البنك الأهلي'], domains: ['alahli.com'] },
   riyadbank: { name: 'Riyad Bank', aliases: ['بنك الرياض'], domains: ['riyadbank.com'] },
-  alinma: { name: 'Alinma Bank', aliases: ['Alinma', 'مصرف الإنماء'], domains: ['alinma.com'] },
+  alinma: { name: 'Alinma Bank', typos: false, aliases: ['Alinma', 'مصرف الإنماء'], domains: ['alinma.com'] },
   alfransi: { name: 'Banque Saudi Fransi', domains: ['alfransi.com.sa'] },
 
   // Telecom
   stc: { name: 'stc', domains: ['stc.com.sa'] },
-  mobily: { name: 'Mobily', aliases: ['موبايلي'], domains: ['mobily.com.sa'] },
+  mobily: { name: 'Mobily', typos: false, aliases: ['موبايلي'], domains: ['mobily.com.sa'] },
 
   // Delivery (fake "your parcel is held" messages are common)
   splonline: { name: 'Saudi Post', aliases: ['SPL', 'سبل'], domains: ['splonline.com.sa'] },

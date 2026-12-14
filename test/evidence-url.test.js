@@ -40,6 +40,18 @@ test('exact brand name on an unofficial domain', () => {
   only('https://bdo.com/', 'brand-unofficial-domain', 'risk'); // short key other companies share
 });
 
+test('brands with typos:false ignore one-letter typos but keep homoglyphs', () => {
+  assert.deepEqual(ev('https://mobil.se/').filter((e) => e.code === 'lookalike'), []); // ordinary word, not a Mobily typo
+  assert.deepEqual(ev('https://shoper.pl/').filter((e) => e.code === 'lookalike'), []);
+  only('https://mobi1y.com/', 'lookalike', 'hard'); // homoglyph still applies
+  only('https://gooogle.com/', 'lookalike', 'hard'); // typo brands keep typo matching
+});
+
+test('brands with country sites only get risk for an unlisted TLD', () => {
+  only('https://airbnb.ch/', 'brand-unofficial-domain', 'risk');
+  only('https://microsoft.de/', 'brand-unofficial-domain', 'risk');
+});
+
 test('brand in the subdomain is hard evidence, including on shared hosting', () => {
   only('https://paypal.com.secure-login.xyz/', 'brand-in-subdomain', 'hard');
   only('https://paypal-login.github.io/', 'brand-in-subdomain', 'hard');

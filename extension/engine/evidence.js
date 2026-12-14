@@ -25,7 +25,8 @@ export function editDistance(a, b) {
   return prev[b.length];
 }
 
-const isTypo = (name, word) =>
+const isTypo = (name, word, brand) =>
+  brand.typos !== false &&
   word.length >= TYPO_MIN_LENGTH && Math.abs(name.length - word.length) <= 1 && editDistance(name, word) === 1;
 
 export function urlEvidence(href, { popular }) {
@@ -74,7 +75,7 @@ function brandEvidence(key, brand, { reg, name, nameWords, subdomainWords }) {
     return { code: 'brand-unofficial-domain', kind, params };
   }
   if (name) {
-    const word = words.find((w) => normalizeHomoglyphs(name) === w || isTypo(name, w));
+    const word = words.find((w) => normalizeHomoglyphs(name) === w || isTypo(name, w, brand));
     if (word) return { code: 'lookalike', kind: 'hard', params: { ...params, word } };
   }
   if (nameWords.some((w) => words.includes(w))) return { code: 'brand-with-words', kind: 'risk', params };
