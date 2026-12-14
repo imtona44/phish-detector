@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { parseDomainList, parseUrlList, filterDomains, checkGates, assembleRelease, REBASE_DELTA_RATIO } from '../build/lists-lib.js';
+import { fingerprintAll, fingerprint, FingerprintSet, sha256Hex, fromBuffer } from '../extension/engine/fingerprint.js';
+
+test('parseDomainList skips comments and junk, strips www', () => {
+  assert.deepEqual(parseDomainList('# comment\n\nWWW.Evil.com\nbad domain!\nxn--pypal-4ve.com\n'), ['evil.com', 'xn--pypal-4ve.com']);
+});
+
+test('parseUrlList keeps web links only, normalized', () => {
+  assert.deepEqual(
+    parseUrlList('http://Evil.com/Login/\nftp://files.example/x\nevil.org/path\nnot a url\nevil.net/r?u=http://x.com\n'),
+    ['evil.com/Login', 'evil.org/path', 'evil.net/r?u=http://x.com'],
+  );
+});
+
+test('filterDomains drops popular and official domains, keeps the rest', () => {
+  const kept = filterDomains(
+    ['sites.google.com', 'login.microsoftonline.com', 'evil.blogspot.com', 'paypa1.com', 'tiny-gov-site.gov.ph'],
+    { popular: new Set(['google.com', 'blogspot.com']), official: ['microsoftonline.com', 'tiny-gov-site.gov.ph'] },
+  );
+  assert.deepEqual(kept, ['evil.blogspot.com', 'paypa1.com']);
+});
+
+test('gates catch big swings and blocked top sites', async () => {
+  const domainSet = new FingerprintSet(await fingerprintAll(['google.com']));
+  const probes = [{ domain: 'google.com', fp: await fingerprint('google.com') }];
+  const previous = { counts: { domains: 1000, urls: 1000 } };
+  assert.deepEqual(checkGates({ previous, counts: { domains: 1000, urls: 1000 }, domainSet: new FingerprintSet(), probes }), []);
+  assert.equal(checkGates({ previous, counts: { domains: 400, urls: 1000 }, domainSet: new FingerprintSet(), probes }).length, 1);
+  assert.equal(checkGates({ previous, counts: { domains: 1000, urls: 3500 }, domainSet: new FingerprintSet(), probes }).length, 1);
+  assert.deepEqual(checkGates({ previous: null, counts: { domains: 5, urls: 5 }, domainSet, probes }), ['google.com would be blocked']);
+});
+
+test('assembleRelease: fresh base, then a delta against it', async () => {
+  const sources = [{ name: 's', url: 'u', license: 'l' }];
+  const day1 = new Date('2026-12-13T03:00:00Z');
+  const domains = await fingerprintAll(['a.com', 'b.com', 'c.com', 'd.com', 'e.com']);
+  const urls = await fingerprintAll(['a.com/x']);
+  const popular = await fingerprintAll(['google.com']);
+  const first = await assembleRelease({ now: day1, domains, urls, popular, previous: null, sources });
+  assert.equal(first.manifest.delta, null);
+  assert.equal(first.manifest.counts.domains, 5);
+  for (const f of first.files) assert.equal(await sha256Hex(f.bytes), f.meta.sha256);
+
+  const baseFiles = first.files.filter((f) => f.meta.file.includes('-base-'));
+  const previous = {
+    manifest: first.manifest,
+    domainsBase: fromBuffer(baseFiles.find((f) => f.meta.file.startsWith('domains')).bytes),
+    urlsBase: fromBuffer(baseFiles.find((f) => f.meta.file.startsWith('urls')).bytes),
+    baseFiles,
+  };
+  const day1later = new Date('2026-12-13T06:00:00Z');
+  const domains2 = await fingerprintAll(['a.com', 'b.com', 'c.com', 'd.com', 'e.com', 'f.com']);
+  const second = await assembleRelease({ now: day1later, domains: domains2, urls, popular, previous, sources });
+  assert.equal(second.manifest.base.id, first.manifest.base.id);
+  assert.equal(second.manifest.delta.files.domainsAdded.count, 1);
+  assert.equal(second.manifest.delta.files.domainsRemoved.count, 0);
+  assert.ok(second.files.some((f) => f.meta.file === first.manifest.base.files.domains.file), 'base re-published');
+
+  const allNew = await fingerprintAll(['v.com', 'w.com', 'x.com', 'y.com', 'z.com']);
+  const third = await assembleRelease({ now: day1later, domains: allNew, urls, popular, previous, sources });
+  assert.equal(third.manifest.delta, null, `changes above ${REBASE_DELTA_RATIO} force a new base`);
+});
