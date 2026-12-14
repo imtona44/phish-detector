@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Phish Detector",
+  "version": "0.1.0",
+  "description": "Flags pages that look like phishing, and explains why.",
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["brands/global.js", "brands/sa.js", "brands/ph.js", "checks.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Phish Detector"
+  }
+}
