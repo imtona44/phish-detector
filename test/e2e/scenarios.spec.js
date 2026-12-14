@@ -99,3 +99,12 @@ test('proceeding on a listed page allows only that page, not its siblings', asyn
 
   await expectBlocked(page, site('www.shopee.ph', 'forms/fake2.html'));
 });
+
+test('a page cannot hide the sensitive field from the check', async ({ page }) => {
+  await page.goto(site('members.test', 'hostile.html'));
+  await page.waitForTimeout(500); // the decoy's check finishes (allowed: its form stays on the site)
+  await expect(page).toHaveURL(/hostile\.html/);
+  await page.locator('#host').locator('#card').click();
+  await waitForBlockPage(page);
+  await expect(page.locator('#reasons')).toContainText('collector.evil.test');
+});
