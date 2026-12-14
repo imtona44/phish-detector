@@ -30,3 +30,11 @@ test('a different url or tab is a separate claim; forget clears a tab', () => {
   d.forget(2);
   assert.equal(d.claim(2, 'https://a.example/'), true);
 });
+
+test('forget makes the same tab+url claimable again immediately', () => {
+  const { d } = setup();
+  assert.equal(d.claim(1, 'https://a.example/'), true);
+  assert.equal(d.claim(1, 'https://a.example/'), false);
+  d.forget(1);
+  assert.equal(d.claim(1, 'https://a.example/'), true);
+});

@@ -63,6 +63,8 @@ chrome.webNavigation.onBeforeNavigate.addListener(guarded(async ({ tabId, frameI
 // ---- Committed: check the final URL, and set the badge (red "!" on a site the user allowed past a block) ----
 chrome.webNavigation.onCommitted.addListener(guarded(async ({ tabId, frameId, url, documentLifecycle }) => {
   if (frameId !== 0 || documentLifecycle === 'prerender') return;
+  // The block page is open: the next visit must always be re-checked.
+  if (url.startsWith(BLOCK_PAGE)) dedupe.forget(tabId);
   await checkNavigation(tabId, url);
   const allowed = isWeb(url) && (await allowlist.isAllowed(url));
   await chrome.action.setBadgeText({ tabId, text: allowed ? '!' : '' });
