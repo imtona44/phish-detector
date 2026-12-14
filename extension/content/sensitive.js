@@ -9,9 +9,13 @@
     if (el.type === 'password') return true;
     if (AUTOCOMPLETE.test((el.getAttribute('autocomplete') || '').toLowerCase())) return true;
     const labels = [...(el.labels || [])].map((l) => l.textContent);
-    // Split camelCase (otpCode, userPin) before lowercasing so each part becomes its own token.
     const raw = [el.name, el.id, el.placeholder, el.getAttribute('aria-label'), ...labels].filter(Boolean).join(' ');
-    const text = raw.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
-    return PHRASES.test(text) || text.split(/[^a-z0-9]+/).some((token) => WORDS.has(token));
+    // Check the unsplit form (keeps compounds like ccnumber, cardno) and the camelCase-split form
+    // (splits otpCode, userPin, OTPCode into words). A token from either form counts.
+    const split = raw.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z])([A-Z][a-z])/g, '$1 $2');
+    return [raw, split].some((form) => {
+      const text = form.toLowerCase();
+      return PHRASES.test(text) || text.split(/[^a-z0-9]+/).some((token) => WORDS.has(token));
+    });
   };
 })();
