@@ -1,6 +1,7 @@
 import { evaluate } from './evaluate.js';
 import * as lists from './lists.js';
 import * as allowlist from './allowlist.js';
+import { createDedupe } from './dedupe.js';
 
 const BLOCK_PAGE = chrome.runtime.getURL('ui/block.html');
 const EXTENSION_ORIGIN = chrome.runtime.getURL('');
@@ -27,12 +28,11 @@ async function updateLists() {
 }
 globalThis.updateListsNow = updateLists; // used by the end-to-end tests
 
-// Last address sent to the block page, per tab, so the several listeners below don't redirect twice.
-const redirected = new Map();
-chrome.tabs.onRemoved.addListener((tabId) => redirected.delete(tabId));
+// The listeners below all fire for one navigation; claim() lets only the first check it.
+const dedupe = createDedupe();
+chrome.tabs.onRemoved.addListener((tabId) => dedupe.forget(tabId));
 
 function showBlockPage(tabId, url, verdict, moment) {
-  redirected.set(tabId, url);
   const params = new URLSearchParams({ url, moment: String(moment), ev: JSON.stringify(verdict.evidence) });
   return chrome.tabs.update(tabId, { url: `${BLOCK_PAGE}?${params}` });
 }
@@ -40,7 +40,7 @@ function showBlockPage(tabId, url, verdict, moment) {
 // ---- Moment 1: before a page loads. Also run on the committed and updated URL, because
 // onBeforeNavigate is not guaranteed to fire for the end of a redirect chain or a prerender activation. ----
 async function checkNavigation(tabId, url) {
-  if (!isWeb(url) || redirected.get(tabId) === url) return;
+  if (!isWeb(url) || !dedupe.claim(tabId, url)) return; // claim before any await
   await ready;
   if (await allowlist.isAllowed(url)) return;
   const verdict = await evaluate({ href: url, moment: 1, lists });
