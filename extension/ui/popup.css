@@ -1,0 +1,7 @@
+:root { color-scheme: light dark; }
+body { width: 300px; margin: 14px; font: 14px/1.4 system-ui, sans-serif; }
+#state { font-size: 16px; font-weight: 600; margin: 0 0 10px; }
+#state.ok { color: #188038; }
+#state.allowed { color: #d93025; }
+button { font: inherit; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+footer { margin-top: 12px; font-size: 12px; opacity: 0.7; }

@@ -1,0 +1,17 @@
+:root { color-scheme: light dark; --red: #d93025; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #fff4f2; color: #202124; }
+@media (prefers-color-scheme: dark) { body { background: #2a1210; color: #f1f1f1; } }
+main { max-width: 640px; margin: 10vh auto; padding: 0 24px; }
+.icon { font-size: 48px; }
+h1 { color: var(--red); font-size: 28px; margin: 8px 0 16px; }
+#reasons { padding-left: 20px; font-size: 18px; }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 24px 0; }
+button, .button { font: inherit; padding: 10px 18px; border-radius: 8px; border: 1px solid #999; background: transparent; color: inherit; cursor: pointer; text-decoration: none; }
+button.primary { background: var(--red); border-color: var(--red); color: #fff; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+details { margin: 12px 0; }
+summary { cursor: pointer; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; word-break: break-all; }
+dt { font-weight: 600; }
+#risk label { display: block; margin: 12px 0; }
+#report { display: inline-block; margin-top: 16px; color: inherit; font-size: 14px; }

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="blockTitle"></title>
+  <link rel="stylesheet" href="block.css">
+</head>
+<body>
+  <main>
+    <div class="icon" aria-hidden="true">🛑</div>
+    <h1 data-i18n="blockTitle"></h1>
+    <p id="intro" hidden data-i18n="moment2Intro"></p>
+    <ul id="reasons"></ul>
+
+    <div class="actions">
+      <button id="back" class="primary" data-i18n="goBack"></button>
+      <a id="real-site" class="button" hidden></a>
+    </div>
+
+    <details>
+      <summary data-i18n="details"></summary>
+      <dl>
+        <dt data-i18n="detailsAddress"></dt><dd id="address"></dd>
+        <dt data-i18n="detailsCheck"></dt><dd id="checks"></dd>
+        <dt data-i18n="detailsCredit"></dt><dd data-i18n="creditText"></dd>
+      </dl>
+    </details>
+
+    <details id="risk">
+      <summary data-i18n="understandRisk"></summary>
+      <label><input type="checkbox" id="ack"> <span data-i18n="ackLabel"></span></label>
+      <button id="proceed" disabled data-i18n="proceed"></button>
+    </details>
+
+    <a id="report" target="_blank" rel="noopener" data-i18n="reportMistake"></a>
+  </main>
+  <script type="module" src="block.js"></script>
+</body>
+</html>
