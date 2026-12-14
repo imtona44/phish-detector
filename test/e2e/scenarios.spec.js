@@ -1,0 +1,101 @@
+import { test, expect, expectBlocked, waitForBlockPage, site, launch, newUserDataDir, useLists } from './fixtures.js';
+
+test('impersonation domain is blocked before the page loads', async ({ page }) => {
+  await expectBlocked(page, site('www.roblox.com.et', 'profile.html'));
+  await expect(page.locator('#reasons')).toContainText('pretending to be Roblox');
+  await expect(page.locator('#real-site')).toHaveAttribute('href', 'https://roblox.com/');
+});
+
+test('lookalike domain is blocked', async ({ page }) => {
+  await expectBlocked(page, site('paypa1.com', 'profile.html'));
+  await expect(page.locator('#reasons')).toContainText('looks like PayPal');
+});
+
+test('suspicious site loads, then blocks when the password field is clicked', async ({ page }) => {
+  await page.goto(site('absher-gov.com', 'login.html'));
+  await expect(page.locator('h1')).toHaveText('تسجيل الدخول');
+  await page.locator('#password').click();
+  await waitForBlockPage(page);
+  await expect(page.locator('#intro')).toBeVisible();
+  await expect(page.locator('#reasons')).toContainText('Absher');
+});
+
+test('a listed page on a trusted host is blocked; other pages there load', async ({ page }) => {
+  await expectBlocked(page, site('www.shopee.ph', 'forms/fake.html'));
+  await expect(page.locator('#reasons')).toContainText('list of reported phishing sites');
+  await page.goto(site('www.shopee.ph', 'other.html'));
+  await expect(page.locator('h1')).toHaveText('An ordinary page');
+});
+
+test('a listed domain is blocked', async ({ page }) => {
+  await expectBlocked(page, site('listed-phish.test', 'other.html'));
+});
+
+test('an official site is never blocked, even at the password field', async ({ page }) => {
+  await page.goto(site('www.shopee.ph', 'amazon-login.html'));
+  await page.locator('#password').click();
+  await page.waitForTimeout(1000);
+  await expect(page).toHaveURL(/amazon-login\.html/);
+});
+
+test('proceed is remembered until the browser closes', async () => {
+  const dir = await newUserDataDir();
+  const url = site('www.roblox.com.et', 'profile.html');
+
+  let context = await launch(dir);
+  await useLists(context, 'good');
+  let page = await context.newPage();
+  await expectBlocked(page, url);
+  await page.locator('#risk summary').click();
+  await expect(page.locator('#proceed')).toBeDisabled();
+  await page.locator('#ack').check();
+  await page.locator('#proceed').click();
+  await page.waitForURL(/^http:.*profile\.html/);
+  await page.reload();
+  await expect(page.locator('h1')).toHaveText('Kelcius');
+  await context.close();
+
+  context = await launch(dir); // same profile, fresh browser session
+  await useLists(context, 'good'); // starts the extension and waits until its lists are loaded
+  page = await context.newPage();
+  await expectBlocked(page, url);
+  await context.close();
+});
+
+test('a corrupted list update is rejected and the previous list stays', async ({ context, page }) => {
+  await useLists(context, 'bad');
+  await expectBlocked(page, site('www.shopee.ph', 'forms/fake.html')); // still the good list
+  await page.goto(site('only-in-bad.test', 'other.html'));
+  await expect(page.locator('h1')).toHaveText('An ordinary page');
+});
+
+test('popup shows the list status', async ({ page, extensionId }) => {
+  await page.goto(`chrome-extension://${extensionId}/ui/popup.html`);
+  await expect(page.locator('#list')).toContainText('3 sites');
+});
+
+test('a redirect chain ending on an impersonation domain is blocked', async ({ page }) => {
+  const target = site('www.roblox.com.et', 'profile.html');
+  await page.goto(site('short.test', 'redirect?to=' + encodeURIComponent(target))).catch(() => {});
+  await waitForBlockPage(page);
+  await expect(page.locator('#reasons')).toContainText('pretending to be Roblox');
+});
+
+test('a repeat visit to a blocked page is blocked again', async ({ page }) => {
+  const url = site('paypa1.com', 'profile.html');
+  await expectBlocked(page, url);
+  await page.goto(url).catch(() => {});
+  await waitForBlockPage(page);
+  await expect(page.locator('#reasons')).toContainText('looks like PayPal');
+});
+
+test('proceeding on a listed page allows only that page, not its siblings', async ({ page }) => {
+  await expectBlocked(page, site('www.shopee.ph', 'forms/fake.html'));
+  await page.locator('#risk summary').click();
+  await page.locator('#ack').check();
+  await page.locator('#proceed').click();
+  await page.waitForURL(/^http:.*forms\/fake\.html/);
+  await expect(page.locator('h1')).toHaveText('Verify your account');
+
+  await expectBlocked(page, site('www.shopee.ph', 'forms/fake2.html'));
+});
