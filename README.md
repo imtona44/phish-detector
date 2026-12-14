@@ -19,7 +19,7 @@ It blocks at two moments:
    look-alike characters.
 
 Popular sites (the Tranco top 100,000) are never blocked by the brand rules, only by a phishing-list
-match. The block page's main button, "Leave this site", opens a new tab. If you're sure a blocked site
+match. The block page's main button, "Leave this site", takes you to a new-tab page. If you're sure a blocked site
 is safe, you can tick "I understand the risk" and choose "Proceed anyway". If the page was blocked only
 because that exact page is on a phishing list, only that page is allowed; for other blocks the whole
 site is allowed. Either way it's remembered until you close the browser.
@@ -50,14 +50,16 @@ its upstream sources don't allow redistribution. Credits and terms are in [NOTIC
 About 80 brands with every official domain each uses: global brands most often impersonated, plus
 Saudi Arabia (Absher, banks, telecom, delivery) and the Philippines (GCash, Maya, banks, government
 agencies). See [extension/engine/brands/](extension/engine/brands/); the entry format, including the
-optional flags (`countrySites`, `typos`, `unrelated`, `excludeWords`), is documented there.
+optional flags (`countrySites`, `typos`, `unrelated`, `excludeWords`, `caseSensitiveName`), is documented there.
 
 ## Measured results
 
-Release-gate run on 2026-12-14 (`npm run measure`):
+Release-gate run on 2026-12-15 (`npm run measure`):
 
 - Top 100k sites: 0 blocks (must be 0).
-- Ranks 100k–1M: 246 of 900,000 blocked (0.027%, limit 0.05%).
+- Ranks 100k–1M, on open: 246 of 900,000 blocked (0.027%, limit 0.05%).
+- Ranks 100k–1M, at a sensitive field (URL signals only): 1,027 of 900,000 blocked (0.114%, limit 0.10%;
+  not yet within the limit).
 - Rules only, 20,000 phishing links: 2.05% blocked on open; 33.11% by the time a sensitive field is
   used (URL signals only, so a lower bound).
 
@@ -66,11 +68,12 @@ impersonation before a site gets listed.
 
 ## Known limitations
 
-- Phishing on a trusted site (a fake form on `docs.google.com`) is only caught once it's on a list.
+- Phishing on any popular site that hosts user content (Google Docs/Forms, SharePoint, cloud storage,
+  IPFS gateways) is only caught once a page is on the phishing list.
 - Forms inside iframes aren't watched for moment 2.
-- A blocked page may show for a split second (tens of milliseconds) before the warning replaces it;
-  nothing can be typed in that time. A page opened in the very first moments after the extension is
-  installed or started may not be checked yet.
+- Local files and email-attachment pages (`file:`, `blob:`) aren't checked yet.
+- A blocked page may show for a split second before the warning replaces it. A page opened in the very
+  first moments after the extension is installed or started may not be checked yet.
 - Brand rules only know the brands in the lists; other brands rely on the phishing lists and the
   moment-2 signals.
 

@@ -132,7 +132,7 @@ and the GitHub Pages origin for list downloads.
   "roblox.com.et is pretending to be Roblox. Roblox's real site is roblox.com." /
   "This site is on a list of reported phishing sites." /
   "You were about to enter a password on a site that looks suspicious: it uses PayPal's name but isn't PayPal."
-- Buttons: **Leave this site** (primary; opens a new tab); **Go to <brand's real site>** when a brand is impersonated.
+- Buttons: **Leave this site** (primary; takes you to a new-tab page); **Go to <brand's real site>** when a brand is impersonated.
 - **Details** (collapsed): full address, which check fired, list source credit.
 - **I understand the risk** (collapsed): checkbox "I understand this site may steal my passwords or money";
   **Proceed anyway** is disabled until ticked.
@@ -140,8 +140,13 @@ and the GitHub Pages origin for list downloads.
 
 ### Popup
 
-One of: "No threats found on this site" / "You allowed this site until the browser closes" + **Undo** /
-"This page can't be checked". Footer: "Phishing list updated <age> · <count> sites". No score anywhere.
+Opening the popup runs a real check of the tab's address: the list lookup plus every URL signal, judged as
+strictly as at a sensitive field (moment 2), but without the page's own content (title, headings, forms).
+One of: "No warning signs found" / "Warning signs on this site:" + one line per evidence (the block-page
+sentences) / "You allowed this site until the browser closes" + **Undo** / "This page can't be checked"
+(also shown if the check fails). The wording never claims a site is safe: only that no warning sign was found.
+Footer: "Phishing list updated <age> · <count> sites", where the age is when the source content last
+changed (`sourcesUpdated`), or "Phishing list not downloaded yet. Built-in checks are active." No score anywhere.
 
 ### Badge
 
@@ -155,7 +160,8 @@ GitHub Actions, cron every 3 hours:
    Suffix List (weekly).
 2. Normalize (as above).
 3. Filter: drop domain entries whose registrable domain is in the Tranco top 100k or is an official brand
-   domain. Keep full-URL entries, so a single listed page on a popular host still blocks.
+   domain, and URL entries without a path or query (a homepage) on those sites. Keep full-URL entries with a
+   path, so a single listed page on a popular host still blocks.
 4. Pack into `domains.bin`, `urls.bin`, `popular.bin` and `manifest.json` (version, date, counts,
    SHA-256 per file, source credits).
 5. Publish to GitHub Pages.
@@ -163,7 +169,11 @@ GitHub Actions, cron every 3 hours:
 **Publish gates** (on failure the previous list stays live):
 - any source fails to download;
 - entry count shrinks below 50% or grows above 300% of the previous build;
-- any Tranco top-1,000 domain or official brand domain would be blocked.
+- any Tranco top-1,000 domain or official brand domain would be blocked, by the domain list or by a
+  homepage entry on the URL list;
+- no source's content (SHA-256 of the download) has changed for 7 days;
+- Tranco returns fewer than 90,000 registrable domains, or the previous release is missing (a 404 is
+  accepted only when the workflow is run by hand with `first_publish`).
 
 **Size**: target under ~2 MB per update download, measured by the build. If exceeded, switch to the sources'
 active-only lists or publish daily diffs.
@@ -183,6 +193,7 @@ urlscan.io, StalkPhish, PhishStats) forbid redistribution, so Phishing Army is d
 | Scenarios (Playwright, real extension) | `roblox.com.et` blocked on open; `paypa1.com` blocked; `absher-gov.com` loads and is blocked on password-field focus; listed `docs.google.com/forms/…` URL blocked while other Google pages load; `amazon.co.uk` never blocked; Proceed allows until restart; corrupted list download rejected with old list kept. |
 | Top 100k | 0 blocks. |
 | Tranco ranks 100k–1M | Blocks counted, listed and reviewed; must stay at or below 0.05%. |
+| Tranco ranks 100k–1M at a sensitive field | Moment 2 with URL signals only: blocks counted and listed by check; must stay at or below 0.10%. |
 | Zero-hour | Fresh phishing URLs not yet in any list, rules only: catch rate reported in the README; tracked, not gated. |
 
 Fake domains reach local test pages through Chromium's `--host-resolver-rules` launch flag
