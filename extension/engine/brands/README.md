@@ -12,12 +12,15 @@ gcash: {                    // key: the word attackers fake in domains (gcash-ve
   domains: ['gcash.com'],   // official domains; their subdomains count too
   countrySites: true,       // optional: the brand has country sites we don't list (amazon.nl, shopee.sg)
   typos: false,             // optional: skip one-letter-typo matching (mobil.se vs Mobily); homoglyphs (mobi1y) still match
+  unrelated: ['kraken.io'],  // optional: domains of a different company with the same name; brand rules skip them
+  excludeWords: ['messenger'], // optional: official labels that are ordinary words, not brand words
 },
 ```
 
 - **Keys must be distinctive.** A common word as a key (`maya`, `cash`) flags innocent sites.
 - **`countrySites`** decides how an exact brand name on an unlisted domain is scored: small (+15) when
   the brand really has country sites, suspicious (+40) when it doesn't (`roblox.com.et`).
+- **Prefer listing real country domains** (paypal.de) in `domains` over `countrySites`; use `countrySites` only when the set is open-ended (airbnb, amazon).
 - **`typos: false`** is for brands whose key is an ordinary word or close to one (`mobily`, `booking`, `shopee`): their one-letter
   typos are mostly innocent sites (mobile.org, cooking.com). Leave it on for invented names (`google`, `instagram`).
 - **Don't list free hosting** (`github.io`, `blob.core.windows.net`, `web.app`, `pages.dev`): anyone can host

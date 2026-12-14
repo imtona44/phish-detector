@@ -17,7 +17,7 @@ export function officialBrand(host) {
 // (alrajhibank, steamcommunity). Labels under 8 letters ("live", "office") are ordinary words.
 export function brandWords(key, brand) {
   const labels = brand.domains.map((d) => d.split('.')[0]).filter((l) => l.length >= 8);
-  return [...new Set([key, ...labels])];
+  return [...new Set([key, ...labels])].filter((w) => !brand.excludeWords?.includes(w));
 }
 
 export const allOfficialDomains = () => Object.values(BRANDS).flatMap((b) => b.domains);

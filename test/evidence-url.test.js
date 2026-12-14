@@ -49,7 +49,17 @@ test('brands with typos:false ignore one-letter typos but keep homoglyphs', () =
 
 test('brands with country sites only get risk for an unlisted TLD', () => {
   only('https://airbnb.ch/', 'brand-unofficial-domain', 'risk');
-  only('https://microsoft.de/', 'brand-unofficial-domain', 'risk');
+  only('https://airbnb.com.tr/', 'brand-unofficial-domain', 'risk');
+});
+
+test('precise official domains, unrelated same-name sites and generic words', () => {
+  only('https://paypal.xyz/', 'brand-unofficial-domain', 'hard'); // PayPal has no open-ended country sites
+  assert.deepEqual(ev('https://paypal.de/'), []); // listed official domain
+  assert.deepEqual(ev('https://kraken.io/'), []); // different company, listed as unrelated
+  only('https://kraken.xyz/', 'brand-unofficial-domain', 'hard');
+  assert.deepEqual(ev('https://555.co.il/'), []); // too short for homoglyph matching (SSS)
+  assert.deepEqual(ev('https://vmessenger.fr/').filter((e) => e.code === 'lookalike'), []); // ordinary word
+  only('https://telegram.io/', 'brand-unofficial-domain', 'hard');
 });
 
 test('brand in the subdomain is hard evidence, including on shared hosting', () => {

@@ -3,26 +3,26 @@
 
 export default {
   // Tech and email
-  microsoft: { name: 'Microsoft', countrySites: true, domains: ['microsoft.com', 'microsoftonline.com', 'live.com', 'outlook.com', 'office.com', 'office365.com', 'microsoft365.com', 'msn.com', 'bing.com', 'skype.com', 'xbox.com', 'azure.com', 'microsoft.us', 'microsoftonline.us', 'office365.us'] },
+  microsoft: { name: 'Microsoft', domains: ['microsoft.com', 'microsoftonline.com', 'live.com', 'outlook.com', 'office.com', 'office365.com', 'microsoft365.com', 'msn.com', 'bing.com', 'skype.com', 'xbox.com', 'azure.com', 'microsoft.us', 'microsoftonline.us', 'office365.us', 'microsoft.de', 'microsoft.cn', 'microsoft.co.il', 'microsoft.design', 'microsoftonline.de', 'office365.de'] },
   google: { name: 'Google', countrySites: true, domains: ['google.com', 'gmail.com', 'youtube.com'] },
   apple: { name: 'Apple', countrySites: true, domains: ['apple.com', 'icloud.com', 'apple.co', 'apple.news'] },
   yahoo: { name: 'Yahoo', countrySites: true, domains: ['yahoo.com', 'yahoo.net', 'yahoo.cloud'] },
-  adobe: { name: 'Adobe', countrySites: true, domains: ['adobe.com', 'adobe.io', 'adobe.net'] },
+  adobe: { name: 'Adobe', domains: ['adobe.com', 'adobe.io', 'adobe.net', 'adobe.fr'] },
   dropbox: { name: 'Dropbox', domains: ['dropbox.com'] },
   docusign: { name: 'DocuSign', domains: ['docusign.com', 'docusign.net'] },
   zoom: { name: 'Zoom', domains: ['zoom.us', 'zoom.com'] },
-  slack: { name: 'Slack', countrySites: true, domains: ['slack.com'] },
-  github: { name: 'GitHub', countrySites: true, domains: ['github.com', 'github.blog'] },
+  slack: { name: 'Slack', domains: ['slack.com', 'slack.engineering', 'slack.help'] },
+  github: { name: 'GitHub', domains: ['github.com', 'github.blog', 'github.community', 'github.careers', 'github.net'] },
 
   // Social and messaging
-  facebook: { name: 'Facebook', countrySites: true, domains: ['facebook.com', 'fb.com', 'messenger.com', 'meta.com', 'facebook.net'] },
+  facebook: { name: 'Facebook', excludeWords: ['messenger'], domains: ['facebook.com', 'fb.com', 'messenger.com', 'meta.com', 'facebook.net', 'facebook.design', 'facebook.fr', 'facebook.nl', 'facebook.it', 'facebook.es', 'facebook.se', 'facebook.pl', 'facebook.us', 'facebook.co', 'facebook.com.es'] },
   instagram: { name: 'Instagram', domains: ['instagram.com'] },
   whatsapp: { name: 'WhatsApp', domains: ['whatsapp.com', 'whatsapp.net'] },
   twitter: { name: 'Twitter', domains: ['twitter.com', 'x.com'] },
   linkedin: { name: 'LinkedIn', domains: ['linkedin.com'] },
   tiktok: { name: 'TikTok', domains: ['tiktok.com', 'tiktokv.com', 'tiktokv.us', 'tiktokv.eu', 'tiktokw.us', 'tiktokw.eu'] },
   snapchat: { name: 'Snapchat', domains: ['snapchat.com'] },
-  discord: { name: 'Discord', countrySites: true, domains: ['discord.com', 'discord.gg', 'discordapp.com', 'discordapp.net', 'discord.media'] },
+  discord: { name: 'Discord', domains: ['discord.com', 'discord.gg', 'discordapp.com', 'discordapp.net', 'discord.media', 'discord.gift', 'discord.gifts', 'discord.new', 'discord.dev', 'discord.design'] },
   telegram: { name: 'Telegram', typos: false, domains: ['telegram.org', 't.me', 'telegram.me', 'telegra.ph'] },
 
   // Shopping, streaming, gaming
@@ -30,7 +30,7 @@ export default {
   ebay: { name: 'eBay', countrySites: true, domains: ['ebay.com', 'ebay.co.uk', 'ebay.de'] },
   walmart: { name: 'Walmart', countrySites: true, domains: ['walmart.com', 'wal-mart.com'] },
   netflix: { name: 'Netflix', domains: ['netflix.com', 'netflix.net'] },
-  spotify: { name: 'Spotify', countrySites: true, domains: ['spotify.com', 'spotify.net', 'spotify.dev'] },
+  spotify: { name: 'Spotify', domains: ['spotify.com', 'spotify.net', 'spotify.dev', 'spotify.design'] },
   steam: { name: 'Steam', domains: ['steampowered.com', 'steamcommunity.com'] },
   roblox: { name: 'Roblox', domains: ['roblox.com'] },
   epicgames: { name: 'Epic Games', domains: ['epicgames.com', 'epicgames.dev'] },
@@ -43,21 +43,21 @@ export default {
   usps: { name: 'USPS', domains: ['usps.com'] },
 
   // Banks and payments
-  paypal: { name: 'PayPal', countrySites: true, domains: ['paypal.com', 'paypal.me'] },
+  paypal: { name: 'PayPal', domains: ['paypal.com', 'paypal.me', 'paypal.de', 'paypal.fr', 'paypal.es', 'paypal.it', 'paypal.co.uk', 'paypal.com.au', 'paypal.cn'] },
   chase: { name: 'Chase', domains: ['chase.com'] },
   wellsfargo: { name: 'Wells Fargo', domains: ['wellsfargo.com'] },
   bankofamerica: { name: 'Bank of America', domains: ['bankofamerica.com'] },
   citi: { name: 'Citi', domains: ['citi.com', 'citibank.com'] },
   capitalone: { name: 'Capital One', domains: ['capitalone.com'] },
-  americanexpress: { name: 'American Express', countrySites: true, domains: ['americanexpress.com'] },
+  americanexpress: { name: 'American Express', domains: ['americanexpress.com', 'americanexpress.co.in'] },
   hsbc: { name: 'HSBC', countrySites: true, domains: ['hsbc.com', 'hsbc.co.uk'] },
   visa: { name: 'Visa', domains: ['visa.com'] },
-  mastercard: { name: 'Mastercard', countrySites: true, domains: ['mastercard.com'] },
-  stripe: { name: 'Stripe', countrySites: true, typos: false, domains: ['stripe.com', 'stripe.network'] },
+  mastercard: { name: 'Mastercard', domains: ['mastercard.com', 'mastercard.com.au', 'mastercard.co.uk', 'mastercard.co.jp', 'mastercard.com.br', 'mastercard.pl', 'mastercard.ua', 'mastercard.rs', 'mastercard.co.in'] },
+  stripe: { name: 'Stripe', typos: false, domains: ['stripe.com', 'stripe.network', 'stripe.dev', 'stripe.press'] },
 
   // Crypto
   coinbase: { name: 'Coinbase', domains: ['coinbase.com'] },
-  binance: { name: 'Binance', countrySites: true, typos: false, domains: ['binance.com', 'binance.info'] },
-  kraken: { name: 'Kraken', countrySites: true, domains: ['kraken.com'] },
+  binance: { name: 'Binance', typos: false, domains: ['binance.com', 'binance.info', 'binance.me', 'binance.tr', 'binance.th'] },
+  kraken: { name: 'Kraken', unrelated: ['kraken.io', 'kraken.tech', 'kraken.pl'], domains: ['kraken.com'] },
   metamask: { name: 'MetaMask', domains: ['metamask.io'] },
 };

@@ -10,9 +10,9 @@ export default {
   // Banks
   bdo: { name: 'BDO', domains: ['bdo.com.ph'] },
   bpi: { name: 'BPI', domains: ['bpi.com.ph'] },
-  metrobank: { name: 'Metrobank', countrySites: true, domains: ['metrobank.com.ph'] },
-  landbank: { name: 'Landbank', countrySites: true, domains: ['landbank.com'] },
-  unionbank: { name: 'UnionBank', countrySites: true, domains: ['unionbankph.com'] },
+  metrobank: { name: 'Metrobank', unrelated: ['metrobank.plc.uk'], domains: ['metrobank.com.ph'] },
+  landbank: { name: 'Landbank', unrelated: ['landbank.com.tw'], domains: ['landbank.com'] },
+  unionbank: { name: 'UnionBank', unrelated: ['unionbank.com'], domains: ['unionbankph.com'] },
   securitybank: { name: 'Security Bank', domains: ['securitybank.com'] },
   pnb: { name: 'PNB', aliases: ['Philippine National Bank'], domains: ['pnb.com.ph'] },
 

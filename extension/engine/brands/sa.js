@@ -21,7 +21,7 @@ export default {
   mobily: { name: 'Mobily', typos: false, aliases: ['موبايلي'], domains: ['mobily.com.sa'] },
 
   // Delivery (fake "your parcel is held" messages are common)
-  splonline: { name: 'Saudi Post', aliases: ['SPL', 'سبل'], domains: ['splonline.com.sa'] },
+  splonline: { name: 'Saudi Post', typos: false, aliases: ['SPL', 'سبل'], domains: ['splonline.com.sa'] },
   aramex: { name: 'Aramex', countrySites: true, domains: ['aramex.com'] },
   smsa: { name: 'SMSA Express', aliases: ['SMSA'], domains: ['smsaexpress.com'] },
 };

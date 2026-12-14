@@ -58,6 +58,7 @@ export function urlEvidence(href, { popular }) {
   if (popular || officialBrand(host)) return evidence;
 
   for (const [key, brand] of Object.entries(BRANDS)) {
+    if (brand.unrelated?.includes(reg)) continue; // a different company with the same name
     const found = brandEvidence(key, brand, { reg, name, nameWords, subdomainWords });
     if (found) evidence.push(found);
   }
@@ -75,7 +76,7 @@ function brandEvidence(key, brand, { reg, name, nameWords, subdomainWords }) {
     return { code: 'brand-unofficial-domain', kind, params };
   }
   if (name) {
-    const word = words.find((w) => normalizeHomoglyphs(name) === w || isTypo(name, w, brand));
+    const word = words.find((w) => (w.length >= 4 && normalizeHomoglyphs(name) === w) || isTypo(name, w, brand));
     if (word) return { code: 'lookalike', kind: 'hard', params: { ...params, word } };
   }
   if (nameWords.some((w) => words.includes(w))) return { code: 'brand-with-words', kind: 'risk', params };
