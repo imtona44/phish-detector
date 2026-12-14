@@ -43,19 +43,35 @@ ack.addEventListener('change', () => {
 });
 proceed.addEventListener('click', async () => {
   if (!ack.checked || !isWeb) return;
-  await chrome.runtime.sendMessage({ type: 'allow', url });
+  let res = null;
+  try {
+    res = await chrome.runtime.sendMessage({ type: 'allow', url });
+  } catch (e) {
+    console.warn('Allowing the site failed', e);
+  }
+  if (!res?.ok) {
+    // Navigating now would only be blocked again; say so instead.
+    const error = document.getElementById('allow-error');
+    error.textContent = chrome.i18n.getMessage('allowFailed');
+    error.hidden = false;
+    return;
+  }
   location.replace(url);
 });
 
+// The report is public: the query string and fragment can hold personal data (tokens, emails).
 let host = '';
+let address = '';
 try {
-  host = new URL(url).hostname;
+  const u = new URL(url);
+  host = u.hostname;
+  address = `${u.origin}${u.pathname}`;
 } catch {}
 const report = new URL(`${REPO_URL}/issues/new`);
 report.search = new URLSearchParams({
   template: 'false-block.yml',
   title: `False block: ${host}`,
-  address: url,
+  address,
   checks: evidence.map((e) => e.code).join(', '),
 }).toString();
 document.getElementById('report').href = report.href;

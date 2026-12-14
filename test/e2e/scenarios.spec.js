@@ -1,4 +1,5 @@
 import { test, expect, expectBlocked, waitForBlockPage, site, launch, newUserDataDir, useLists } from './fixtures.js';
+import assert from 'node:assert/strict';
 
 test('impersonation domain is blocked before the page loads', async ({ page }) => {
   await expectBlocked(page, site('www.roblox.com.et', 'profile.html'));
@@ -107,4 +108,16 @@ test('a page cannot hide the sensitive field from the check', async ({ page }) =
   await page.locator('#host').locator('#card').click();
   await waitForBlockPage(page);
   await expect(page.locator('#reasons')).toContainText('collector.evil.test');
+});
+
+test('the popup check reports warning signs without claiming a site is safe', async ({ page, extensionId }) => {
+  await page.goto(`chrome-extension://${extensionId}/ui/popup.html`);
+  const status = (url) => page.evaluate((u) => chrome.runtime.sendMessage({ type: 'status', url: u }), url);
+  const suspicious = await status(site('absher-gov.com', 'login.html'));
+  assert.equal(suspicious.state, 'warning');
+  assert.deepEqual(suspicious.evidence.map((e) => e.code).sort(), ['brand-with-words', 'fake-gov']);
+  assert.equal((await status(site('www.shopee.ph', 'other.html'))).state, 'ok');
+  assert.equal((await status(site('www.shopee.ph', 'forms/fake.html'))).state, 'warning');
+  assert.equal((await status('chrome://settings/')).state, 'unsupported');
+  await expect(page.locator('#state')).toHaveText("This page can't be checked"); // the popup's own tab
 });

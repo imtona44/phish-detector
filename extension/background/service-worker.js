@@ -119,8 +119,12 @@ async function handle(msg, sender) {
       return { ok: true };
     case 'status': {
       if (!fromExtensionPage) return { error: 'not allowed' };
-      const state = !isWeb(msg.url) ? 'unsupported' : (await allowlist.isAllowed(msg.url)) ? 'allowed' : 'ok';
-      return { state, list: lists.status() };
+      const list = lists.status();
+      if (!isWeb(msg.url)) return { state: 'unsupported', evidence: [], list };
+      if (await allowlist.isAllowed(msg.url)) return { state: 'allowed', evidence: [], list };
+      // A real check, as strict as at a password field, but without the page's own content.
+      const verdict = await evaluate({ href: msg.url, moment: 2, lists });
+      return { state: verdict.action === 'block' ? 'warning' : 'ok', evidence: verdict.evidence, list };
     }
     default:
       return { error: `unknown message ${msg.type}` };
