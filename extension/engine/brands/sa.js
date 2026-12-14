@@ -1,7 +1,7 @@
 // Saudi Arabia: government services, banks, telecom and delivery that scams copy.
 // Format is described in brands/README.md.
 
-Object.assign(globalThis.BRANDS ??= {}, {
+export default {
   // Government
   absher: { name: 'Absher', aliases: ['أبشر'], domains: ['absher.sa', 'moi.gov.sa'] },
   gosi: { name: 'GOSI', domains: ['gosi.gov.sa'] },
@@ -24,4 +24,4 @@ Object.assign(globalThis.BRANDS ??= {}, {
   splonline: { name: 'Saudi Post', aliases: ['SPL', 'سبل'], domains: ['splonline.com.sa'] },
   aramex: { name: 'Aramex', countrySites: true, domains: ['aramex.com'] },
   smsa: { name: 'SMSA Express', aliases: ['SMSA'], domains: ['smsaexpress.com'] },
-});
+};

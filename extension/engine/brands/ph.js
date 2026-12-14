@@ -1,7 +1,7 @@
 // Philippines: e-wallets, banks, government agencies, shopping and delivery that scams copy.
 // Format is described in brands/README.md.
 
-Object.assign(globalThis.BRANDS ??= {}, {
+export default {
   // E-wallets
   gcash: { name: 'GCash', domains: ['gcash.com'] },
   // Key is "paymaya", not "maya": "maya" is a common word and name, so it would cause false alarms.
@@ -27,4 +27,4 @@ Object.assign(globalThis.BRANDS ??= {}, {
   shopee: { name: 'Shopee', countrySites: true, domains: ['shopee.ph'] },
   lazada: { name: 'Lazada', countrySites: true, domains: ['lazada.com.ph'] },
   lbc: { name: 'LBC Express', aliases: ['LBC'], domains: ['lbcexpress.com'] },
-});
+};

@@ -22,7 +22,7 @@ gcash: {                    // key: the word attackers fake in domains (gcash-ve
 
 ## Adding a country
 
-1. Create `xx.js` here, copying the shape of `ph.js`
-2. Add `"brands/xx.js"` to `content_scripts.js` in `manifest.json`, before `checks.js`
-3. Add `require('./xx.js')` to `all.js`
-4. Run `node scripts/check-brands.js` to confirm every domain is real
+1. Create `xx.js` here, copying the shape of `ph.js` (`export default { ... };`)
+2. Import it in `index.js` and add it to the `BRANDS` spread
+3. Run `npm run check:brands` to confirm every domain is real
+4. Run `npm test`

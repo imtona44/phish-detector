@@ -1,7 +1,7 @@
 // Global brands most often copied by phishing sites. Format is described in brands/README.md.
 // Sources: most-impersonated-brand reports (OpenPhish, PhishTank, vendor reports).
 
-Object.assign(globalThis.BRANDS ??= {}, {
+export default {
   // Tech and email
   microsoft: { name: 'Microsoft', domains: ['microsoft.com', 'microsoftonline.com', 'live.com', 'outlook.com', 'office.com', 'office365.com', 'microsoft365.com', 'msn.com', 'bing.com', 'skype.com', 'xbox.com', 'azure.com', 'microsoft.us', 'microsoftonline.us', 'office365.us'] },
   google: { name: 'Google', countrySites: true, domains: ['google.com', 'gmail.com', 'youtube.com'] },
@@ -60,4 +60,4 @@ Object.assign(globalThis.BRANDS ??= {}, {
   binance: { name: 'Binance', domains: ['binance.com', 'binance.info'] },
   kraken: { name: 'Kraken', domains: ['kraken.com'] },
   metamask: { name: 'MetaMask', domains: ['metamask.io'] },
-});
+};
