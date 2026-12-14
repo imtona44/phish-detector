@@ -25,6 +25,12 @@ test('form sending data to another site', () => {
   assert.deepEqual(codes(facts({ formAction: 'https://login.live.com/post' }), 'https://login.microsoftonline.com/'), []);
 });
 
+test('a malformed form action is ignored, other evidence survives', () => {
+  assert.deepEqual(codes(facts({ title: 'GCash Login', formAction: 'http://' }), 'https://gcash-verify.com/'), ['brand-in-page']);
+  assert.deepEqual(codes(facts({ formAction: 'https://[bad' }), 'https://example.org/'), []);
+  assert.deepEqual(codes(facts({ formAction: 'javascript:void(0)' }), 'https://example.org/'), []);
+});
+
 test('trailing dots in hostnames change nothing', () => {
   assert.deepEqual(codes(facts({ title: 'Google' }), 'https://www.youtube.com./'), []);
   assert.deepEqual(codes(facts({ formAction: 'https://example.org./x' }), 'https://example.org/'), []);

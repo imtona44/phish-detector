@@ -102,8 +102,16 @@ export function pageEvidence(facts, href) {
     evidence.push({ code: 'brand-in-page', kind: 'risk', params: { domain: reg, brand: hit[1].name, official: hit[1].domains[0] } });
   }
 
+  // The action is attacker-controlled markup; an unparseable one yields no form evidence, not an exception.
+  let target = null;
   if (facts.formAction) {
-    const target = new URL(facts.formAction, href);
+    try {
+      target = new URL(facts.formAction, href);
+    } catch {
+      target = null;
+    }
+  }
+  if (target) {
     const targetHost = normalizeHost(target.hostname);
     const sameBrand = pageBrand && officialBrand(targetHost) === pageBrand;
     const targetReg = registrableDomain(targetHost) ?? targetHost;

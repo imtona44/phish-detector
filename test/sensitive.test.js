@@ -18,11 +18,21 @@ test('sensitive fields', () => {
     field({ placeholder: 'Enter your MPIN' }),
     field({ label: 'Verification code' }),
     field({ aria: 'PIN' }),
+    field({ name: 'otpCode' }),
+    field({ id: 'userPin' }),
+    field({ label: 'One-time password' }),
+    { ...field(), labels: [{ textContent: 'Your details' }, { textContent: 'Card number' }] },
   ]) assert.equal(globalThis.isSensitiveField(f), true, JSON.stringify(f));
 });
 
 test('ordinary fields', () => {
-  for (const f of [field({ name: 'email' }), field({ name: 'search' }), field({ id: 'shipping' }), field({ placeholder: 'Spinner speed' })]) {
+  for (const f of [
+    field({ name: 'email' }),
+    field({ name: 'search' }),
+    field({ id: 'shipping' }),
+    field({ placeholder: 'Spinner speed' }),
+    field({ label: 'One time offer' }),
+  ]) {
     assert.equal(globalThis.isSensitiveField(f), false, JSON.stringify(f));
   }
 });
