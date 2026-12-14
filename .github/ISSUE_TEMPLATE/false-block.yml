@@ -1,0 +1,23 @@
+name: False block
+description: The extension blocked a site that is safe
+title: "False block: "
+labels: ["false block"]
+body:
+  - type: input
+    id: address
+    attributes:
+      label: Blocked address
+      description: Filled in automatically from the block page. Remove anything private (tokens, IDs) before submitting.
+    validations:
+      required: true
+  - type: input
+    id: checks
+    attributes:
+      label: Checks that fired
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it's safe
+      description: For example, "this is my bank's real site; it's listed on their official page".
+    validations:
+      required: true

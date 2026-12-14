@@ -31,6 +31,7 @@
 - **Download size:** the active lists pack to about 10 MB (393k + 150k domains, 789k links). Following the spec's fallback, the build publishes a **weekly base** plus a small **cumulative change file** against that base on every 3-hour run. Users download the base once a week and only the change files otherwise.
 - **Public Suffix List** is bundled in the extension (`extension/engine/psl-data.js`) and refreshed weekly by its own workflow; the list build uses that same copy.
 - **Moment 2 page signals:** the page title plus the first five `h1`/`h2` headings stand in for the spec's "title or visible heading".
+- **Changes during execution:** Phishing Army was disabled on 2026-12-14 (`enabled: false` in `build/sources.js`, removed from the credit text) because several of its upstream sources forbid redistribution; see `NOTICE`.
 
 ## File structure
 

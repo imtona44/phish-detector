@@ -1,5 +1,6 @@
 // Where the lists come from. Terms were checked on 2026-12-13 (see NOTICE).
 // OpenPhish (personal use only) and PhishTank (shared API key) are deliberately not used.
+// Phishing Army is disabled: several of its upstream sources forbid redistribution (see NOTICE).
 export const SOURCES = [
   {
     name: 'Phishing.Database (active domains)', kind: 'domains', license: 'MIT', enabled: true,
@@ -10,7 +11,7 @@ export const SOURCES = [
     url: 'https://raw.githubusercontent.com/mitchellkrogza/Phishing.Database/master/phishing-links-ACTIVE.txt',
   },
   {
-    name: 'Phishing Army (extended)', kind: 'domains', license: 'https://phishing.army/license/', enabled: true,
+    name: 'Phishing Army (extended)', kind: 'domains', license: 'https://phishing.army/license/', enabled: false,
     url: 'https://phishing.army/download/phishing_army_blocklist_extended.txt',
   },
 ];

@@ -20,7 +20,7 @@ Logo and identity, promotional motion graphic, Chrome Web Store listing, Firefox
 |---|---|
 | Verdict levels | Two: **block** or **nothing**. No caution tier. |
 | When to block | Two moments: (1) when the page opens, on hard evidence; (2) when a sensitive field is focused, on risk evidence. |
-| Known-phishing lists | Yes: Phishing.Database and Phishing Army, processed centrally, downloaded to the device, checked locally. |
+| Known-phishing lists | Yes: Phishing.Database (Phishing Army was evaluated and disabled, see Attribution and terms), processed centrally, downloaded to the device, checked locally. |
 | List delivery | Approach 1: a scheduled GitHub Actions job builds one compact, filtered list published on GitHub Pages. |
 | Proceed past a block | Requires ticking an acknowledgement; remembered **until the browser closes**. |
 | Language | English at launch; every user-facing string in `_locales/` so contributors can translate. |
@@ -92,11 +92,13 @@ The content script is a thin, dependency-free fact extractor, so it needs no bun
   domain (`a.b.evil.com`, `b.evil.com`, `evil.com`), since lists hold entries at any of those levels.
 - **Moment 1**: `webNavigation.onBeforeNavigate` (main frame) → URL evidence + list lookup + popularity →
   `verdict.js`. On block, `tabs.update` sends the tab to `block.html?…` before the page loads.
-  (`onBeforeNavigate` can't cancel a request, so the site's server may see the first request; the page
-  itself never renders. The Playwright suite checks that the page never commits.)
+  (`onBeforeNavigate` can't cancel a request, so the page may render briefly before the block page replaces
+  it (accepted by the user); the end-to-end suite asserts the block page appears within 2 s.) Moment 1 also
+  runs on the committed/final URL, so redirect targets (shortened links) are checked.
 - **Moment 2**: content script sends page facts once after load. On first `focus` of a sensitive field it
   asks the service worker; on block the tab goes to `block.html` (nothing has been typed yet).
-- **Proceed**: allowed hosts are stored in `chrome.storage.session` (cleared on browser close).
+- **Proceed**: allowed hosts are stored in `chrome.storage.session` (cleared on browser close). A block caused
+  only by that exact URL being on a phishing list allows just that page; other blocks allow the whole site.
 - **List updates**: `chrome.alarms` every 3 hours → conditional fetch of `manifest.json` (ETag) →
   download changed files → verify SHA-256 against the manifest → atomically replace in IndexedDB.
   Lists are reloaded from IndexedDB when the service worker wakes.
@@ -130,7 +132,7 @@ and the GitHub Pages origin for list downloads.
   "roblox.com.et is pretending to be Roblox. Roblox's real site is roblox.com." /
   "This site is on a list of reported phishing sites." /
   "You were about to enter a password on a site that looks suspicious: it uses PayPal's name but isn't PayPal."
-- Buttons: **Go back** (primary); **Go to <brand's real site>** when a brand is impersonated.
+- Buttons: **Leave this site** (primary; opens a new tab); **Go to <brand's real site>** when a brand is impersonated.
 - **Details** (collapsed): full address, which check fired, list source credit.
 - **I understand the risk** (collapsed): checkbox "I understand this site may steal my passwords or money";
   **Proceed anyway** is disabled until ticked.
@@ -149,7 +151,7 @@ None normally. Red `!` while on a site the user allowed past a block.
 
 GitHub Actions, cron every 3 hours:
 
-1. Download Phishing.Database and Phishing Army (domains and full URLs), Tranco top 100k, and the Public
+1. Download Phishing.Database (domains and full URLs), Tranco top 100k, and the Public
    Suffix List (weekly).
 2. Normalize (as above).
 3. Filter: drop domain entries whose registrable domain is in the Tranco top 100k or is an official brand
@@ -169,9 +171,9 @@ active-only lists or publish daily diffs.
 **Upkeep**: GitHub pauses scheduled workflows after 60 days without repo activity; the job commits a
 heartbeat. The popup shows list age, so staleness is visible.
 
-**Attribution and terms**: `NOTICE` credits Phishing.Database (MIT), Phishing Army, Tranco and the Public
-Suffix List (MPL 2.0). Before launch, check Phishing Army's upstream sources for redistribution terms and
-exclude any that don't allow it. OpenPhish (personal use only) and PhishTank (shared API key) are not used.
+**Attribution and terms**: `NOTICE` credits Phishing.Database (MIT), Tranco and the Public
+Suffix List (MPL 2.0). Phishing Army's upstream sources were checked on 2026-12-14: several (OpenPhish,
+urlscan.io, StalkPhish, PhishStats) forbid redistribution, so Phishing Army is disabled and not credited in the extension. OpenPhish (personal use only) and PhishTank (shared API key) are not used.
 
 ## 5. Testing and release gate
 
