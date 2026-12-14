@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { evaluate } from '../extension/background/evaluate.js';
+
+const fakeLists = ({ listed = [], popular = [] } = {}) => ({
+  isListed: async (href) => listed.includes(href),
+  isPopular: async (host) => popular.includes(host),
+});
+const facts = { title: 'أبشر - تسجيل الدخول', headings: [], formAction: '/submit' };
+
+test('impersonation blocks at moment 1', async () => {
+  const v = await evaluate({ href: 'https://www.roblox.com.et/', moment: 1, lists: fakeLists() });
+  assert.equal(v.action, 'block');
+  assert.equal(v.evidence[0].code, 'brand-unofficial-domain');
+});
+
+test('risk-only site loads, then blocks at moment 2', async () => {
+  const lists = fakeLists();
+  assert.equal((await evaluate({ href: 'https://absher-gov.com/login', moment: 1, lists })).action, 'allow');
+  const v = await evaluate({ href: 'https://absher-gov.com/login', facts, moment: 2, lists });
+  assert.equal(v.action, 'block');
+  assert.deepEqual(v.evidence.map((e) => e.code).sort(), ['brand-in-page', 'brand-with-words', 'fake-gov']);
+});
+
+test('a listed page blocks even on a popular, official host', async () => {
+  const href = 'https://docs.google.com/forms/fake';
+  const v = await evaluate({ href, moment: 1, lists: fakeLists({ listed: [href], popular: ['docs.google.com'] }) });
+  assert.equal(v.action, 'block');
+  assert.equal(v.evidence[0].code, 'listed');
+});
+
+test('popular sites never block at moment 2 without a list match', async () => {
+  const v = await evaluate({ href: 'https://mobile.de/login', facts, moment: 2, lists: fakeLists({ popular: ['mobile.de'] }) });
+  assert.equal(v.action, 'allow');
+});
