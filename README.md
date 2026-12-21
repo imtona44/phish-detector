@@ -1,3 +1,5 @@
+<img src="extension/icons/logo.svg" alt="" width="96">
+
 # Phish Detector
 
 An open-source browser extension that **blocks phishing sites** and tells you why in plain words.
