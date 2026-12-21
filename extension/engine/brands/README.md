@@ -14,7 +14,8 @@ gcash: {                    // key: the word attackers fake in domains (gcash-ve
   typos: false,             // optional: skip one-letter-typo matching (mobil.se vs Mobily); homoglyphs (mobi1y) still match
   unrelated: ['kraken.io'],  // optional: domains of a different company with the same name; brand rules skip them
   excludeWords: ['messenger'], // optional: official labels that are ordinary words, not brand words
-  companyTool: true,        // optional: companies run it on their own domain (github.my-company.com), so a subdomain proves nothing
+  ordinaryWord: true,       // optional: the key is an everyday word (steam, apple): on free hosting it only counts at a sensitive field
+  commonSubdomain: true,    // optional: sites normally set it up as a subdomain (booking.my-hotel.com, github.my-company.com)
   caseSensitiveName: true,  // optional: name and aliases only match in page titles with this exact capitalization
 },
 ```

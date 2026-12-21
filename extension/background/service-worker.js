@@ -46,7 +46,10 @@ const enforce = createEnforcer({
     const old = await chrome.tabs.get(tabId).catch(() => null);
     if (!old) return;
     await chrome.tabs.create({ url, active: old.active, index: old.index + 1, windowId: old.windowId });
-    await chrome.tabs.remove(tabId);
+    chrome.tabs.remove(tabId).catch(() => {});
+    // A page can hold its tab open with a "Leave site?" question. Discarding unloads it without asking.
+    await new Promise((r) => setTimeout(r, 1000));
+    await chrome.tabs.discard(tabId).catch(() => {}); // normally already gone
   },
 });
 
@@ -117,7 +120,9 @@ async function handle(msg, sender) {
   switch (msg.type) {
     case 'sensitive-focus': {
       const tabId = sender.tab?.id;
-      const url = sender.url ?? msg.url; // sender.url is supplied by the browser, msg.url by the page
+      // Supplied by the browser, not by the page. A window the page wrote itself (about:blank, blob:)
+      // has no address of its own; it counts as the site that made it.
+      const url = isWeb(sender.url) ? sender.url : `${sender.origin}/`;
       if (tabId == null || !isWeb(url) || (await allowlist.isAllowed(url))) return { action: 'allow' };
       const verdict = await evaluate({ href: url, facts: msg.facts, moment: 2, lists });
       // Not awaited: the answer goes back to a page that is about to be replaced.

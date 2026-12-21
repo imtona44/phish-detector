@@ -3,16 +3,16 @@
 
 export default {
   // Tech and email
-  microsoft: { name: 'Microsoft', companyTool: true, domains: ['microsoft.com', 'microsoftonline.com', 'live.com', 'outlook.com', 'office.com', 'office365.com', 'microsoft365.com', 'msn.com', 'bing.com', 'skype.com', 'xbox.com', 'azure.com', 'microsoft.us', 'microsoftonline.us', 'office365.us', 'microsoft.de', 'microsoft.cn', 'microsoft.co.il', 'microsoft.design', 'microsoftonline.de', 'office365.de'] },
-  google: { name: 'Google', companyTool: true, countrySites: true, domains: ['google.com', 'gmail.com', 'youtube.com'] },
-  apple: { name: 'Apple', caseSensitiveName: true, countrySites: true, domains: ['apple.com', 'icloud.com', 'apple.co', 'apple.news'] },
+  microsoft: { name: 'Microsoft', commonSubdomain: true, domains: ['microsoft.com', 'microsoftonline.com', 'live.com', 'outlook.com', 'office.com', 'office365.com', 'microsoft365.com', 'msn.com', 'bing.com', 'skype.com', 'xbox.com', 'azure.com', 'microsoft.us', 'microsoftonline.us', 'office365.us', 'microsoft.de', 'microsoft.cn', 'microsoft.co.il', 'microsoft.design', 'microsoftonline.de', 'office365.de'] },
+  google: { name: 'Google', commonSubdomain: true, countrySites: true, domains: ['google.com', 'gmail.com', 'youtube.com'] },
+  apple: { name: 'Apple', commonSubdomain: true, ordinaryWord: true, caseSensitiveName: true, countrySites: true, domains: ['apple.com', 'icloud.com', 'apple.co', 'apple.news'] },
   yahoo: { name: 'Yahoo', countrySites: true, domains: ['yahoo.com', 'yahoo.net', 'yahoo.cloud', 'yahoo.co.jp', 'yahoo.ne.jp'] },
-  adobe: { name: 'Adobe', companyTool: true, domains: ['adobe.com', 'adobe.io', 'adobe.net', 'adobe.fr'] },
-  dropbox: { name: 'Dropbox', companyTool: true, domains: ['dropbox.com'] },
-  docusign: { name: 'DocuSign', companyTool: true, domains: ['docusign.com', 'docusign.net'] },
-  zoom: { name: 'Zoom', caseSensitiveName: true, domains: ['zoom.us', 'zoom.com'] },
-  slack: { name: 'Slack', caseSensitiveName: true, domains: ['slack.com', 'slack.engineering', 'slack.help'] },
-  github: { name: 'GitHub', companyTool: true, domains: ['github.com', 'github.blog', 'github.community', 'github.careers', 'github.net'] },
+  adobe: { name: 'Adobe', commonSubdomain: true, domains: ['adobe.com', 'adobe.io', 'adobe.net', 'adobe.fr'] },
+  dropbox: { name: 'Dropbox', commonSubdomain: true, domains: ['dropbox.com'] },
+  docusign: { name: 'DocuSign', commonSubdomain: true, domains: ['docusign.com', 'docusign.net'] },
+  zoom: { name: 'Zoom', commonSubdomain: true, ordinaryWord: true, caseSensitiveName: true, domains: ['zoom.us', 'zoom.com'] },
+  slack: { name: 'Slack', commonSubdomain: true, ordinaryWord: true, caseSensitiveName: true, domains: ['slack.com', 'slack.engineering', 'slack.help'] },
+  github: { name: 'GitHub', commonSubdomain: true, domains: ['github.com', 'github.blog', 'github.community', 'github.careers', 'github.net'] },
 
   // Social and messaging
   facebook: { name: 'Facebook', excludeWords: ['messenger'], domains: ['facebook.com', 'fb.com', 'messenger.com', 'meta.com', 'facebook.net', 'facebook.design', 'facebook.fr', 'facebook.nl', 'facebook.it', 'facebook.es', 'facebook.se', 'facebook.pl', 'facebook.us', 'facebook.co', 'facebook.com.es'] },
@@ -22,8 +22,8 @@ export default {
   linkedin: { name: 'LinkedIn', domains: ['linkedin.com'] },
   tiktok: { name: 'TikTok', domains: ['tiktok.com', 'tiktokv.com', 'tiktokv.us', 'tiktokv.eu', 'tiktokw.us', 'tiktokw.eu'] },
   snapchat: { name: 'Snapchat', domains: ['snapchat.com'] },
-  discord: { name: 'Discord', caseSensitiveName: true, domains: ['discord.com', 'discord.gg', 'discordapp.com', 'discordapp.net', 'discord.media', 'discord.gift', 'discord.gifts', 'discord.new', 'discord.dev', 'discord.design'] },
-  telegram: { name: 'Telegram', caseSensitiveName: true, typos: false, domains: ['telegram.org', 't.me', 'telegram.me', 'telegra.ph'] },
+  discord: { name: 'Discord', commonSubdomain: true, ordinaryWord: true, caseSensitiveName: true, domains: ['discord.com', 'discord.gg', 'discordapp.com', 'discordapp.net', 'discord.media', 'discord.gift', 'discord.gifts', 'discord.new', 'discord.dev', 'discord.design'] },
+  telegram: { name: 'Telegram', commonSubdomain: true, ordinaryWord: true, caseSensitiveName: true, typos: false, domains: ['telegram.org', 't.me', 'telegram.me', 'telegra.ph'] },
 
   // Shopping, streaming, gaming
   amazon: { name: 'Amazon', countrySites: true, domains: ['amazon.com', 'amazon.co.uk', 'amazon.de', 'amazon.fr', 'amazon.it', 'amazon.es', 'amazon.ca', 'amazon.co.jp', 'amazon.in', 'amazon.com.au', 'amazon.com.br', 'amazon.com.mx', 'amazon.com.tr', 'amazon.com.be', 'amazon.nl', 'amazon.pl', 'amazon.se', 'amazon.ie', 'amazon.ae', 'amazon.sa', 'amazon.eg', 'amazon.sg', 'amazon.co.za'] },
@@ -31,10 +31,10 @@ export default {
   walmart: { name: 'Walmart', countrySites: true, unrelated: ['wallart.com'], domains: ['walmart.com', 'wal-mart.com'] },
   netflix: { name: 'Netflix', domains: ['netflix.com', 'netflix.net'] },
   spotify: { name: 'Spotify', domains: ['spotify.com', 'spotify.net', 'spotify.dev', 'spotify.design'] },
-  steam: { name: 'Steam', caseSensitiveName: true, domains: ['steampowered.com', 'steamcommunity.com'] },
+  steam: { name: 'Steam', commonSubdomain: true, ordinaryWord: true, caseSensitiveName: true, domains: ['steampowered.com', 'steamcommunity.com'] },
   roblox: { name: 'Roblox', domains: ['roblox.com'] },
   epicgames: { name: 'Epic Games', caseSensitiveName: true, domains: ['epicgames.com', 'epicgames.dev'] },
-  booking: { name: 'Booking.com', caseSensitiveName: true, countrySites: true, typos: false, domains: ['booking.com', 'booking.cn'] },
+  booking: { name: 'Booking.com', commonSubdomain: true, ordinaryWord: true, caseSensitiveName: true, countrySites: true, typos: false, domains: ['booking.com', 'booking.cn'] },
   airbnb: { name: 'Airbnb', countrySites: true, domains: ['airbnb.com'] },
 
   // Delivery
@@ -44,20 +44,20 @@ export default {
 
   // Banks and payments
   paypal: { name: 'PayPal', domains: ['paypal.com', 'paypal.me', 'paypal.de', 'paypal.fr', 'paypal.es', 'paypal.it', 'paypal.co.uk', 'paypal.com.au', 'paypal.cn'] },
-  chase: { name: 'Chase', caseSensitiveName: true, domains: ['chase.com'] },
+  chase: { name: 'Chase', ordinaryWord: true, caseSensitiveName: true, domains: ['chase.com'] },
   wellsfargo: { name: 'Wells Fargo', domains: ['wellsfargo.com'] },
   bankofamerica: { name: 'Bank of America', domains: ['bankofamerica.com'] },
   citi: { name: 'Citi', caseSensitiveName: true, domains: ['citi.com', 'citibank.com'] },
   capitalone: { name: 'Capital One', caseSensitiveName: true, domains: ['capitalone.com'] },
   americanexpress: { name: 'American Express', domains: ['americanexpress.com', 'americanexpress.co.in'] },
   hsbc: { name: 'HSBC', countrySites: true, domains: ['hsbc.com', 'hsbc.co.uk'] },
-  visa: { name: 'Visa', caseSensitiveName: true, domains: ['visa.com', 'visa.ca', 'visa.co.uk', 'visa.de', 'visa.fr', 'visa.es', 'visa.com.hk', 'visa.com.sg', 'visa.co.jp', 'visa.com.au', 'visa.com.br', 'visa.com.mx', 'visa.com.ar', 'visa.com.co', 'visa.co.in', 'visa.com.tw', 'visa.cn', 'visa.pl'] },
+  visa: { name: 'Visa', commonSubdomain: true, ordinaryWord: true, caseSensitiveName: true, domains: ['visa.com', 'visa.ca', 'visa.co.uk', 'visa.de', 'visa.fr', 'visa.es', 'visa.com.hk', 'visa.com.sg', 'visa.co.jp', 'visa.com.au', 'visa.com.br', 'visa.com.mx', 'visa.com.ar', 'visa.com.co', 'visa.co.in', 'visa.com.tw', 'visa.cn', 'visa.pl'] },
   mastercard: { name: 'Mastercard', caseSensitiveName: true, domains: ['mastercard.com', 'mastercard.com.au', 'mastercard.co.uk', 'mastercard.co.jp', 'mastercard.com.br', 'mastercard.pl', 'mastercard.ua', 'mastercard.rs', 'mastercard.co.in'] },
-  stripe: { name: 'Stripe', caseSensitiveName: true, typos: false, domains: ['stripe.com', 'stripe.network', 'stripe.dev', 'stripe.press'] },
+  stripe: { name: 'Stripe', commonSubdomain: true, ordinaryWord: true, caseSensitiveName: true, typos: false, domains: ['stripe.com', 'stripe.network', 'stripe.dev', 'stripe.press'] },
 
   // Crypto
   coinbase: { name: 'Coinbase', domains: ['coinbase.com'] },
   binance: { name: 'Binance', typos: false, domains: ['binance.com', 'binance.info', 'binance.me', 'binance.tr', 'binance.th'] },
-  kraken: { name: 'Kraken', caseSensitiveName: true, unrelated: ['kraken.io', 'kraken.tech', 'kraken.pl'], domains: ['kraken.com'] },
+  kraken: { name: 'Kraken', ordinaryWord: true, caseSensitiveName: true, unrelated: ['kraken.io', 'kraken.tech', 'kraken.pl'], domains: ['kraken.com'] },
   metamask: { name: 'MetaMask', domains: ['metamask.io'] },
 };

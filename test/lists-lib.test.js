@@ -146,6 +146,8 @@ test('an unreachable source keeps its published entries and its old date', async
   const day = 24 * 3600 * 1000;
   const previous = { created: '2026-12-01T00:00:00.000Z', sources: [{ name: 'b', url: 'b', sha256: 'bb', updated: '2026-12-01T00:00:00.000Z' }] };
   const { sources, staleSources } = sourcesFreshness({ now: new Date(Date.parse(previous.created) + 8 * day), sources: [{ name: 'b', url: 'b' }], previous });
-  assert.deepEqual(sources, previous.sources);
+  assert.equal(sources[0].sha256, 'bb');
+  assert.equal(sources[0].updated, previous.sources[0].updated);
+  assert.equal(sources[0].missingSince, '2026-12-09T00:00:00.000Z'); // after two weeks its old entries are let go
   assert.deepEqual(staleSources, ['b']);
 });

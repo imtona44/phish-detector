@@ -144,12 +144,39 @@ for (const attack of ['clobber-form', 'clobber-title', 'clobber-query', 'closed-
     await page.goto(site('somesite-xyz.test', `attack/${attack}`));
     await page.waitForTimeout(500);
     if (attack === 'closed-shadow') await page.mouse.click(60, 30);
-    else await page.evaluate(() => Document.prototype.getElementById.call(document, 'p').focus()); // the trap breaks Playwright's own click
+    else await page.evaluate(() => Document.prototype.getElementById.call(document, 'p').focus()).catch(() => {}); // it may already be blocked; the trap breaks Playwright's own click
     await page.keyboard.type('hunter2').catch(() => {}); // the page may be replaced while typing
     await waitForBlockPage(page);
     await expect(page.locator('#reasons')).toContainText('PayPal');
   });
 }
+
+for (const attack of ['rewrite-page', 'decoy-button', 'outside-button']) {
+  test(`${attack} cannot hide the sensitive field`, async ({ page }) => {
+    await page.goto(site('somesite-xyz.test', `attack/${attack}`));
+    await page.waitForTimeout(700);
+    await page.locator('#p').click();
+    await waitForBlockPage(page, 3000);
+    await expect(page.locator('#reasons')).toContainText(attack === 'rewrite-page' ? 'PayPal' : 'collector.evil.test');
+  });
+}
+
+test('a login written into a blank popup is checked as the site that opened it', async ({ context, page }) => {
+  await page.goto(site('somesite-xyz.test', 'attack/written-popup'));
+  const [popup] = await Promise.all([context.waitForEvent('page'), page.locator('#open').click()]);
+  await popup.locator('#p').click();
+  await waitForBlockPage(popup, 3000);
+  await expect(popup.locator('#reasons')).toContainText('PayPal');
+});
+
+test('a "Leave site?" question cannot keep the page alive', async ({ context, page }) => {
+  page.on('dialog', (d) => d.dismiss().catch(() => {})); // the user (or a trick) says "stay"
+  await page.goto(site('somesite-xyz.test', 'attack/stay-dialog'));
+  await page.locator('#p').click().catch(() => {});
+  await page.keyboard.type('x').catch(() => {});
+  await blockShown(context);
+  await evilGone(context);
+});
 
 test('a small shop taking PayPal is not blocked at the card field', async ({ page }) => {
   await page.goto(site('bloom-flowers.test', 'attack/shop-checkout'));

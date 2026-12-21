@@ -4,6 +4,7 @@ import { normalizeDomain, normalizeUrl, hasScheme, diff, applyDelta, sortedUniqu
 
 export const REBASE_AFTER_MS = 7 * 24 * 3600 * 1000; // new base at least weekly
 export const REBASE_DELTA_RATIO = 0.25; // ...or when changes exceed 25% of the base
+export const GIVE_UP_AFTER_MS = 14 * 24 * 3600 * 1000; // an unreachable source's old entries are kept this long
 export const STALE_AFTER_MS = 7 * 24 * 3600 * 1000; // no source content change for a week: the build fails
 
 const HOSTNAME = /^(?=.{1,253}$)([a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?\.)+[a-z0-9-]{2,63}$/;
@@ -42,6 +43,8 @@ function protectedHost(host, popular, officialSet) {
   return hostLevels(host).some((level) => officialSet.has(level));
 }
 
+const OWN_SERVICE = /^(www|api|app|apps|go|m|my|web|mail|login|account|accounts|auth|sso|cdn|static|assets|img|images|help|support|docs|blog|status|link|links|click|track|email)\d*$/;
+
 // Domain entries for popular or official sites are dropped (they'd block a whole real site).
 // Full-URL entries are kept elsewhere, so one listed page on a popular host still blocks.
 // known: domains that may not be blocked as a whole either (the top 1M, for unverified sources).
@@ -54,6 +57,8 @@ export function filterDomains(domains, { popular, official, known = new Set(), u
     if (!protectedHost(d, popular, officialSet)) return true;
     const reg = registrableDomain(d);
     if (!reg || d === reg || hostLevels(d).some((level) => officialSet.has(level))) return false;
+    // go.onelink.me and api.elasticemail.com are the host's own services, not a customer's page.
+    if (OWN_SERVICE.test(d.slice(0, -(reg.length + 1)))) return false;
     return userHosts === 'any' || userHosts.has(reg);
   });
 }
@@ -107,7 +112,7 @@ export function sourcesFreshness({ now, sources, previous }) {
     const old = before.get(src.url);
     const unchanged = old && src.sha256 && old.sha256 === src.sha256;
     // Unreachable this time (no checksum): keep what the previous build knew about it.
-    if (!src.sha256) return { ...src, sha256: old?.sha256, updated: old?.updated ?? previous?.sourcesUpdated ?? previous?.created ?? now.toISOString() };
+    if (!src.sha256) return { ...src, sha256: old?.sha256, missingSince: old?.missingSince ?? now.toISOString(), updated: old?.updated ?? previous?.sourcesUpdated ?? previous?.created ?? now.toISOString() };
     return { ...src, updated: unchanged ? old.updated ?? previous.sourcesUpdated ?? previous.created : now.toISOString() };
   });
   const sourcesUpdated = dated.map((src) => src.updated).sort().at(-1);

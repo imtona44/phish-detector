@@ -11,9 +11,9 @@ export default {
   bdo: { name: 'BDO', domains: ['bdo.com.ph'], unrelated: ['bdo.com', 'bdo.global', 'bdo.co.uk', 'bdo.ca', 'bdo.com.au', 'bdo.de', 'bdo.nl', 'bdo.ch', 'bdo.dk', 'bdo.fr', 'bdo.in', 'bdo.ru'] },
   bpi: { name: 'BPI', domains: ['bpi.com.ph'] },
   metrobank: { name: 'Metrobank', unrelated: ['metrobank.plc.uk'], domains: ['metrobank.com.ph'] },
-  landbank: { name: 'Landbank', caseSensitiveName: true, unrelated: ['landbank.com.tw'], domains: ['landbank.com'] },
+  landbank: { name: 'Landbank', ordinaryWord: true, caseSensitiveName: true, unrelated: ['landbank.com.tw'], domains: ['landbank.com'] },
   unionbank: { name: 'UnionBank', unrelated: ['unionbank.com'], domains: ['unionbankph.com'] },
-  securitybank: { name: 'Security Bank', caseSensitiveName: true, domains: ['securitybank.com'] },
+  securitybank: { name: 'Security Bank', ordinaryWord: true, caseSensitiveName: true, domains: ['securitybank.com'] },
   pnb: { name: 'PNB', aliases: ['Philippine National Bank'], domains: ['pnb.com.ph'] },
 
   // Government

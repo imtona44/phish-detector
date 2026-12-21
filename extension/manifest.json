@@ -15,7 +15,8 @@
     {
       "matches": ["http://*/*", "https://*/*"],
       "js": ["content/sensitive.js", "content/content.js"],
-      "run_at": "document_start"
+      "run_at": "document_start",
+      "match_origin_as_fallback": true
     }
   ],
   "action": {

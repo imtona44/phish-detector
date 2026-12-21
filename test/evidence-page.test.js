@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { pageEvidence, containsWord } from '../extension/engine/evidence.js';
 import { BRANDS } from '../extension/engine/brands/index.js';
 
-const facts = (over = {}) => ({ title: '', headings: [], formAction: null, ...over });
+const facts = ({ formAction, ...over } = {}) => ({ title: '', headings: [], formActions: formAction ? [formAction] : [], ...over });
 const codes = (f, href) => pageEvidence(f, href).map((e) => e.code);
 
 test('brand named in the title or a heading of a non-brand site', () => {
@@ -78,13 +78,22 @@ test('containsWord respects word boundaries in any script', () => {
 test('shops and logins that only mention a company are fine', () => {
   for (const title of ['Pay with PayPal', 'Checkout - We accept Visa and Mastercard', 'Follow us on Facebook', 'Shipping by DHL or FedEx',
     'Sign up with Google', 'Sign in with Google or Facebook', 'Sign in with your Google account', 'Login via Facebook', 'Bloom Flowers | Continue with Apple',
-    'Best Netflix alternatives | Login', 'WooCommerce plugin for PayPal']) {
-    assert.deepEqual(codes(facts({ title }), 'https://bloom-flowers.shop/'), title.startsWith('Best') ? ['brand-in-page'] : [], title);
+    'WooCommerce plugin for PayPal', 'Continue with email or Google', 'Pay with PayPal now', 'Checkout with PayPal - Bloom Flowers']) {
+    assert.deepEqual(codes(facts({ title }), 'https://bloom-flowers.shop/'), [], title);
   }
 });
 
 test('pages that claim to be the brand are not excused', () => {
-  for (const title of ['PayPal', 'Log in to PayPal', 'PayPal: Login', 'Sign in - Google Accounts', 'Netflix | Sign in', 'Facebook - log in or sign up', 'Welcome to GCash']) {
+  for (const title of ['PayPal', 'Log in to PayPal', 'PayPal: Login', 'Sign in - Google Accounts', 'Netflix | Sign in', 'Facebook - log in or sign up', 'Welcome to GCash',
+    'Continue to PayPal', 'Connect to MetaMask', 'Payment to Netflix failed', 'Delivery by DHL Express: pay customs fee',
+    'Sign in with Microsoft - Microsoft Account', 'Log in with your PayPal account to continue - PayPal']) {
     assert.deepEqual(codes(facts({ title }), 'https://account-check.shop/'), ['brand-in-page'], title);
   }
+});
+
+test('every place a form can send its data counts, not just the first', () => {
+  const at = (formActions) => codes(facts({ formActions }), 'https://example.org/');
+  assert.deepEqual(at(['https://collector.evil.test/steal', '/ok']), ['form-elsewhere']);
+  assert.deepEqual(at(['/ok', '/also-ok', 'https://collector.evil.test/steal']), ['form-elsewhere']);
+  assert.deepEqual(at(['/ok', 'https://www.paypal.com/checkout']), []);
 });

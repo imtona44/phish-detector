@@ -6,7 +6,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { SOURCES, fetchText, fetchTrancoTop } from './sources.js';
-import { parseDomainList, parseUrlList, filterDomains, filterUrls, findUserHosts, checkGates, assembleRelease, downloadPrevious, sourcesFreshness, mergeEntries } from './lists-lib.js';
+import { parseDomainList, parseUrlList, filterDomains, filterUrls, findUserHosts, checkGates, assembleRelease, downloadPrevious, sourcesFreshness, mergeEntries, GIVE_UP_AFTER_MS } from './lists-lib.js';
 import { registrableDomain } from '../extension/engine/domain.js';
 import { allOfficialDomains } from '../extension/engine/brands/index.js';
 import { fingerprintAll, fingerprint, FingerprintSet, normalizeUrl, sha256Hex } from '../extension/engine/fingerprint.js';
@@ -68,11 +68,14 @@ console.log(`Domains: ${keptDomains.length}. URLs: ${keptUrls.length}. Top-1M si
 
 let domains = await fingerprintAll(keptDomains);
 let urls = await fingerprintAll(keptUrls);
-if (missing.length) {
+// While entries are kept, nothing can be removed, not even corrected mistakes. So not forever.
+const missingSince = (s) => previous.manifest.sources.find((old) => old.url === s.url)?.missingSince;
+const keepFor = missing.filter((s) => !missingSince(s) || Date.now() - Date.parse(missingSince(s)) < GIVE_UP_AFTER_MS);
+if (keepFor.length) {
   const current = await previous.current();
   domains = mergeEntries(current.domains, domains);
   urls = mergeEntries(current.urls, urls);
-  console.warn(`Kept the published entries, because these are unreachable: ${missing.map((s) => s.name).join(', ')}`);
+  console.warn(`Kept the published entries, because these are unreachable: ${keepFor.map((s) => s.name).join(', ')}`);
 }
 const popular = await fingerprintAll(popularRegs);
 

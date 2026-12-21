@@ -96,20 +96,25 @@ export function urlEvidence(href, { popular }) {
   const subdomainWords = [...subLabels, ...(shared ? [label] : [])].flatMap((l) => l.split('-'));
 
   // Real government sites sit under a government suffix (gov.ph), which is never part of these words.
-  // Only governments, the military, schools and (in India) banks can register under these.
-  const restricted = /^(gov|mil|edu|bank|(gov|gob|gouv|govt|gub|go|mil|edu|ac|bank)\.[a-z]{2})$/.test(suffix) || REAL_GOV.has(reg);
+  // Only governments, the military, US schools and banks can register under these.
+  const restricted = /^(gov|mil|edu|bank|(gov|gob|gouv|govt|gub|go|mil|bank)\.[a-z]{2})$/.test(suffix) || REAL_GOV.has(reg);
   if (!restricted && ![...REAL_GOV].some((g) => host.endsWith(`.${g}`)) && [...nameWords, ...subdomainWords].includes('gov')) add('fake-gov', 'risk', { domain: reg });
 
   if (popular || officialBrand(host)) return evidence;
   if (restricted) return evidence; // visa.gov.bd is about visas, not Visa
+  const school = /^(edu|ac)\.[a-z]{2}$/.test(suffix); // mostly schools, but some (edu.pl) sell to anyone
 
   for (const [key, brand] of Object.entries(BRANDS)) {
     if (brand.unrelated?.includes(reg)) continue; // a different company with the same name
+    if (school && isOrdinary(key, brand)) continue; // visa.ac.uk, bpi.ac.th
     const found = brandEvidence(key, brand, { host, shared, reg, name, nameWords, subdomainWords });
     if (found) evidence.push(found);
   }
   return evidence;
 }
+
+// Names that are also everyday words or short acronyms (steam, visa, bir): on their own they prove little.
+const isOrdinary = (key, brand) => brand.ordinaryWord || key.length < 5;
 
 // The strongest finding for one brand, or null.
 function brandEvidence(key, brand, { host, shared, reg, name, nameWords, subdomainWords }) {
@@ -125,16 +130,23 @@ function brandEvidence(key, brand, { host, shared, reg, name, nameWords, subdoma
     const word = words.find((w) => (w.length >= 4 && normalizeHomoglyphs(name) === w) || isTypo(name, w, brand));
     if (word) return { code: 'lookalike', kind: 'hard', params: { ...params, word } };
   }
+  // paypa1-login.com, paypa1.weebly.com: a brand word with letters swapped has no honest reading.
+  const swapped = [...nameWords, ...(shared ? subdomainWords : [])].find((w) => !words.includes(w) && words.some((k) => k.length >= 5 && normalizeHomoglyphs(w) === k));
+  if (swapped) return { code: 'lookalike', kind: 'hard', params: { ...params, word: normalizeHomoglyphs(swapped) } };
   if (nameWords.some((w) => words.includes(w))) return { code: 'brand-with-words', kind: 'risk', params };
-  // paypal.com.secure-login.xyz copies a whole official address, which no honest site does.
+  // paypal.com.secure-login.xyz copies a whole official address. The only honest sites that do are
+  // library proxies (www.linkedin.com.ezproxy.my-school.org), so those wait for a sensitive field.
   const sub = `.${host.slice(0, -reg.length)}`;
-  if (brand.domains.some((d) => d.length >= 6 && sub.includes(`.${d}.`))) return { code: 'brand-in-subdomain', kind: 'hard', params };
-  if (subdomainWords.some((w) => words.includes(w))) {
-    // On free hosting anyone can take the name. On someone's own domain, booking.my-hotel.com,
-    // visa.my-embassy.org and github.my-company.com are ordinary; paypal.my-shop.xyz is not.
-    if (shared) return { code: 'brand-in-subdomain', kind: 'hard', params };
-    const ordinary = brand.caseSensitiveName || brand.companyTool || key.length < 5;
-    return ordinary ? null : { code: 'brand-in-subdomain', kind: 'risk', params };
+  if (brand.domains.some((d) => d.length >= 6 && sub.includes(`.${d}.`))) return { code: 'brand-in-subdomain', kind: /proxy/.test(sub) ? 'risk' : 'hard', params };
+  const label = subdomainWords.find((w) => words.includes(w));
+  if (label) {
+    // On free hosting anyone can take any name: paypal-login.weebly.com has no honest reading,
+    // apple-pie-recipes.weebly.com does.
+    if (shared) return { code: 'brand-in-subdomain', kind: isOrdinary(key, brand) || brand.commonSubdomain ? 'risk' : 'hard', params };
+    // booking.my-hotel.com and github.my-company.com are how those services are normally set up.
+    // Only exactly like that: accounts.google.my-site.xyz and microsoftonline.my-site.xyz aren't.
+    const usual = (brand.commonSubdomain || key.length < 5) && label === key && host === `${key}.${reg}`;
+    return usual ? null : { code: 'brand-in-subdomain', kind: 'risk', params };
   }
   return null;
 }
@@ -148,16 +160,25 @@ export function containsWord(text, word, caseSensitive = false) {
 }
 
 // Naming a company isn't claiming to be it: "Sign in with Google or Facebook", "Pay with PayPal",
-// "We accept Visa", "Follow us on Facebook", "Shipping by DHL". Everything after such a phrase, up
-// to the end of that part of the title, is ignored.
-const MENTION = new RegExp([
-  '(?:sign|log)[ -]?(?:in|on|up)\\s+(?:with|via|using|through)', 'log[ -]?in\\s+(?:with|via|using|through)',
-  '(?:register|continue|connect|join|pay|paying|checkout|check out|buy|donate|book|order|import|export|share|chat|integrate)\\s+(?:with|via|using|through|by|on|from|to)',
-  '(?:follow|find|like|contact|message|join)\\s+us\\s+(?:on|via|at)', 'we\\s+accept', 'accepts?', 'powered\\s+by', 'available\\s+on',
-  '(?:shipping|shipped|delivery|delivered|payments?|hosted|secured|integration|plugin|alternatives?|guide|tutorial|reviews?)\\s+(?:with|via|by|for|to|of|on)',
-  'vs\\.?', 'versus',
-].map((p) => `(?:^|[^\\p{L}])(?:${p})\\s+[^|\\n·•–—]*`).join('|'), 'giu');
-const withoutMentions = (text) => text.replace(MENTION, ' ');
+// "We accept Visa and Mastercard", "Follow us on Facebook", "Shipping by DHL". Only the names listed
+// right after such a phrase are ignored, and only if that part of the text ends there: "Sign in with
+// Microsoft - Microsoft Account" and "Delivery by DHL Express: pay the customs fee" still claim a brand.
+let mention = null;
+function withoutMentions(text) {
+  if (!mention) {
+    const names = Object.values(BRANDS).flatMap((b) => [b.name, ...(b.aliases ?? [])]).sort((a, b) => b.length - a.length).map(escapeRegExp).join('|');
+    const phrases = [
+      '(?:sign|log)[ -]?(?:in|on|up)\\s+(?:with|via|using|through)', 'register\\s+(?:with|via|using)', 'continue\\s+with',
+      '(?:pay|check\\s?out|buy|donate|book|order)\\s+(?:with|via|using|through|on)', '(?:follow|find|like|contact|message)\\s+us\\s+(?:on|via|at)',
+      'we\\s+accept', '(?:shipping|shipped|delivery|delivered|payments?|powered|hosted|secured)\\s+(?:with|via|by)', 'available\\s+on',
+      '(?:plugin|integration|alternatives?|guide|tutorial|template)s?\\s+(?:for|to)',
+    ].join('|');
+    const item = `(?:your\\s+|an?\\s+)?(?:${names}|e-?mail|phone|sso)`;
+    mention = new RegExp(`(?<![\\p{L}\\p{N}])(?:${phrases})\\s+${item}(?:\\s*(?:,|/|&|\\bor\\b|\\band\\b)+\\s*${item})*`
+      + `(?:\\s+(?:account|to continue|instead|now|here))?(?=\\s*(?:$|[|\\n·•–—.!?)]|-\\s))`, 'giu');
+  }
+  return text.replace(mention, ' ');
+}
 
 // Payment and sign-in providers that small sites legitimately post forms to. Their subdomains count too.
 export const FORM_PROVIDERS = [
@@ -166,16 +187,17 @@ export const FORM_PROVIDERS = [
   'auth0.com', 'okta.com', 'onelogin.com', 'login.microsoftonline.com', 'accounts.google.com', 'appleid.apple.com', 'facebook.com',
 ];
 
-// Where the focused field's form sends its data, or null. The action is attacker-controlled
-// markup; an unparseable one yields no form evidence, not an exception.
-export function formTarget(facts, href) {
-  if (!facts?.formAction) return null;
-  try {
-    const target = new URL(facts.formAction, href);
-    return target.protocol === 'http:' || target.protocol === 'https:' ? target : null;
-  } catch {
-    return null;
-  }
+// Where the focused field's form can send its data. The actions are attacker-controlled markup; an
+// unparseable one yields no target, not an exception.
+export function formTargets(facts, href) {
+  return (facts?.formActions ?? []).flatMap((action) => {
+    try {
+      const target = new URL(action, href);
+      return target.protocol === 'http:' || target.protocol === 'https:' ? [normalizeHost(target.hostname)] : [];
+    } catch {
+      return [];
+    }
+  });
 }
 
 // Page facts come from the content script when a sensitive field is focused.
@@ -193,14 +215,11 @@ export function pageEvidence(facts, href, { isPopularTarget = () => false } = {}
     evidence.push({ code: 'brand-in-page', kind: 'risk', params: { domain: reg, brand: hit[1].name, official: hit[1].domains[0] } });
   }
 
-  const target = formTarget(facts, href);
-  if (target) {
-    const targetHost = normalizeHost(target.hostname);
-    const targetReg = registrableDomain(targetHost) ?? targetHost;
-    const trusted = officialBrand(targetHost) || isPopularTarget(targetHost)
-      || hostLevels(targetHost).some((level) => FORM_PROVIDERS.includes(level));
-    if (targetReg !== reg && !trusted) {
-      evidence.push({ code: 'form-elsewhere', kind: 'risk', params: { domain: reg, target: targetHost } });
+  for (const target of new Set(formTargets(facts, href))) {
+    const trusted = officialBrand(target) || isPopularTarget(target) || hostLevels(target).some((level) => FORM_PROVIDERS.includes(level));
+    if ((registrableDomain(target) ?? target) !== reg && !trusted) {
+      evidence.push({ code: 'form-elsewhere', kind: 'risk', params: { domain: reg, target } });
+      break; // one is enough
     }
   }
   return evidence;

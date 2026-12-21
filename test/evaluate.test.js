@@ -6,7 +6,7 @@ const fakeLists = ({ listed = [], domainListed = [], popular = [] } = {}) => ({
   isListed: async (href) => (listed.includes(href) ? 'url' : domainListed.includes(href) ? 'domain' : null),
   isPopular: async (host) => popular.includes(host),
 });
-const facts = { title: 'أبشر - تسجيل الدخول', headings: [], formAction: '/submit' };
+const facts = { title: 'أبشر - تسجيل الدخول', headings: [], formActions: ['/submit'] };
 
 test('impersonation blocks at moment 1', async () => {
   const v = await evaluate({ href: 'https://www.roblox.com.et/', moment: 1, lists: fakeLists() });
@@ -44,7 +44,7 @@ test('hard evidence blocks at moment 2 too', async () => {
 
 test('a form posting to a popular site is not evidence', async () => {
   const lists = fakeLists({ popular: ['shop.bigplatform.example'] });
-  const at = (formAction) => evaluate({ href: 'https://tiny-store.example/pay', facts: { title: 'Checkout', headings: [], formAction }, moment: 2, lists });
+  const at = (formAction) => evaluate({ href: 'https://tiny-store.example/pay', facts: { title: 'Checkout', headings: [], formActions: [formAction] }, moment: 2, lists });
   assert.equal((await at('https://shop.bigplatform.example/cart')).action, 'allow');
   const v = await at('https://collector.evil.example/x');
   assert.equal(v.action, 'block');

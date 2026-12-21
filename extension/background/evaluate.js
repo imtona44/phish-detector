@@ -1,7 +1,7 @@
 // Collects evidence for a URL (and page facts at moment 2), adds list matches, decides.
-import { urlEvidence, pageEvidence, formTarget } from '../engine/evidence.js';
+import { urlEvidence, pageEvidence, formTargets } from '../engine/evidence.js';
 import { decide } from '../engine/verdict.js';
-import { registrableDomain, normalizeHost } from '../engine/domain.js';
+import { registrableDomain } from '../engine/domain.js';
 
 export async function evaluate({ href, facts = null, moment, lists }) {
   const host = new URL(href).hostname.toLowerCase();
@@ -15,10 +15,9 @@ export async function evaluate({ href, facts = null, moment, lists }) {
   }
   if (facts) {
     // A form posting to a popular site (a big shop platform, a payment page) is not suspicious.
-    const target = formTarget(facts, href);
-    const targetHost = target ? normalizeHost(target.hostname) : null;
-    const popularTarget = targetHost ? await lists.isPopular(targetHost) : false;
-    evidence.push(...pageEvidence(facts, href, { isPopularTarget: (h) => popularTarget && h === targetHost }));
+    const popularTargets = new Set();
+    for (const target of new Set(formTargets(facts, href))) if (await lists.isPopular(target)) popularTargets.add(target);
+    evidence.push(...pageEvidence(facts, href, { isPopularTarget: (target) => popularTargets.has(target) }));
   }
   return decide({ evidence, popular, moment });
 }

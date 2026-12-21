@@ -31,7 +31,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      # Fails (and publishes nothing) if a source is down or a gate trips: the old list stays live.
+      # An unreachable source keeps its published entries. If a gate trips, nothing is published and the old list stays live.
       - name: Build lists
         run: node build/build-lists.js --out site/lists --previous "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/lists/" ${{ inputs.first_publish && '--allow-first-publish' || '' }} ${{ inputs.accept_size_change && '--accept-size-change' || '' }}
       - uses: actions/upload-pages-artifact@v3

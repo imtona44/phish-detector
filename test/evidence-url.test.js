@@ -128,7 +128,7 @@ test('ordinary subdomains are not brand claims; copied addresses and free hostin
   }
   only('https://paypal.com.account-check.xyz/', 'brand-in-subdomain', 'hard');
   only('https://github.com.verify-login.top/', 'brand-in-subdomain', 'hard');
-  only('https://booking-com.weebly.com/', 'brand-in-subdomain', 'hard');
+  only('https://gcash-rewards.weebly.com/', 'brand-in-subdomain', 'hard');
   only('https://paypal.my-shop.xyz/', 'brand-in-subdomain', 'risk');
 });
 
@@ -147,4 +147,28 @@ test('restricted endings need the country part: .ac alone is open to anyone', ()
   only('https://paypal.ac/', 'brand-unofficial-domain', 'hard');
   assert.deepEqual(ev('https://visa.ac.uk/'), []);
   assert.deepEqual(ev('https://mtdrelmbs.pnb.bank.in/'), []);
+});
+
+test('free hosting: distinctive names block on open, everyday words wait for a sensitive field', () => {
+  for (const host of ['steam-carpet-cleaning.blogspot.com', 'villa-booking.weebly.com', 'apple-pie-recipes.blogspot.com', 'zoom-photography.myshopify.com',
+    'chase-family.weebly.com', 'github-stats.vercel.app', 'google-maps-demo.netlify.app']) {
+    assert.ok(ev(`https://${host}/`).every((e) => e.kind === 'risk'), host);
+  }
+  for (const host of ['paypal-login.weebly.com', 'gcash-promo.vercel.app', 'coinbase-help.blogspot.co.uk']) only(`https://${host}/`, 'brand-in-subdomain', 'hard');
+});
+
+test('a service name counts unless it is the usual way to set that service up', () => {
+  for (const host of ['login.microsoftonline.account-verify.xyz', 'accounts.google.account-verify.xyz', 'appleid.apple.account-verify.xyz',
+    'chase.account-verify.xyz', 'capitalone.account-verify.xyz', 'mastercard.account-verify.xyz']) only(`https://${host}/`, 'brand-in-subdomain', 'risk');
+  only('https://www.linkedin.com.ezproxy.hs-smalltown.de/', 'brand-in-subdomain', 'risk'); // a library proxy
+});
+
+test('swapped letters are caught inside longer names too', () => {
+  for (const host of ['paypa1-login.com', 'paypa1.weebly.com', 'rnicrosoft-login.weebly.com', 'secure-arnazon.top']) only(`https://${host}/`, 'lookalike', 'hard');
+});
+
+test('school endings excuse everyday words, not impersonation', () => {
+  only('https://roblox.edu.pl/', 'brand-unofficial-domain', 'hard');
+  only('https://paypal-login.edu.pl/', 'brand-with-words', 'risk');
+  assert.deepEqual(ev('https://bpi.ac.th/'), []);
 });
