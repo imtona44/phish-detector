@@ -195,3 +195,35 @@ test('instant pages are blocked every time, not just usually', async ({ context 
     await page.close();
   }
 });
+
+// Clicking a link while the browser is closed loads the page before the extension has started.
+for (const restart of [false, true]) {
+  const when = restart ? 'the browser starts' : 'the extension is installed';
+
+  test(`a phishing page already open when ${when} is blocked`, async () => {
+    const context = await launchWithOpenPage(site('www.roblox.com.et', 'profile.html'), restart);
+    await waitForBlockPage(context.page, 5000);
+    await context.close();
+  });
+
+  test(`the password field is watched on a page already open when ${when}`, async () => {
+    const context = await launchWithOpenPage(site('absher-gov.com', 'login.html'), restart);
+    await context.page.waitForTimeout(1500);
+    await context.page.locator('#password').click();
+    await waitForBlockPage(context.page, 5000);
+    await context.close();
+  });
+}
+
+async function launchWithOpenPage(url, restart) {
+  const dir = await newUserDataDir();
+  if (restart) {
+    const first = await launch(dir);
+    await useLists(first, 'good');
+    await first.close();
+  }
+  const context = await launch(dir);
+  context.page = await context.newPage();
+  await context.page.goto(url).catch(() => {}); // fails if the block page is already replacing it
+  return context;
+}

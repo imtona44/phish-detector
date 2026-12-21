@@ -97,6 +97,17 @@ chrome.tabs.onUpdated.addListener(guarded(async (tabId, changeInfo) => {
   if (changeInfo.url) await checkNavigation(tabId, changeInfo.url);
 }));
 
+// Pages that loaded before the extension started had no events to catch: a link clicked while the
+// browser was closed, or tabs already open at install. Checked once per session, whatever started it.
+async function checkOpenTabs() {
+  if ((await chrome.storage.session.get('openTabsChecked')).openTabsChecked) return;
+  await chrome.storage.session.set({ openTabsChecked: true });
+  const tabs = await chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] });
+  // A discarded tab has no page; it loads, and is checked, when it's opened.
+  await Promise.all(tabs.filter((tab) => !tab.discarded).map((tab) => guarded(checkNavigation)(tab.id, tab.url)));
+}
+guarded(checkOpenTabs)();
+
 // ---- Messages: moment 2 from content scripts; allow/revoke/status from extension pages ----
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   handle(msg, sender).then(sendResponse, (e) => {
