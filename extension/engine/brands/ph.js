@@ -12,7 +12,7 @@ export default {
   bpi: { name: 'BPI', domains: ['bpi.com.ph'] },
   metrobank: { name: 'Metrobank', unrelated: ['metrobank.plc.uk'], domains: ['metrobank.com.ph'] },
   landbank: { name: 'Landbank', ordinaryWord: true, caseSensitiveName: true, unrelated: ['landbank.com.tw'], domains: ['landbank.com'] },
-  unionbank: { name: 'UnionBank', unrelated: ['unionbank.com'], domains: ['unionbankph.com'] },
+  unionbank: { name: 'UnionBank', unrelated: ['unionbank.com', 'unionbank.al'], domains: ['unionbankph.com'] },
   securitybank: { name: 'Security Bank', ordinaryWord: true, caseSensitiveName: true, domains: ['securitybank.com'] },
   pnb: { name: 'PNB', aliases: ['Philippine National Bank'], domains: ['pnb.com.ph'] },
 

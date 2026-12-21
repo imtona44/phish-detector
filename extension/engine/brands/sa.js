@@ -22,6 +22,6 @@ export default {
 
   // Delivery (fake "your parcel is held" messages are common)
   splonline: { name: 'Saudi Post', typos: false, aliases: ['SPL', 'سبل'], domains: ['splonline.com.sa'] },
-  aramex: { name: 'Aramex', countrySites: true, domains: ['aramex.com'] },
+  aramex: { name: 'Aramex', countrySites: true, domains: ['aramex.com', 'aramex.com.au', 'aramex.co.za', 'aramex.co.nz'] },
   smsa: { name: 'SMSA Express', aliases: ['SMSA'], domains: ['smsaexpress.com'] },
 };
