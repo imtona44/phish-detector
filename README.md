@@ -97,8 +97,8 @@ password field is used (20,222 links, address only).
 - Phishing on a popular site that hosts user content (Google Docs/Forms, SharePoint, cloud storage) is only
   caught once that page is on the list.
 - Forms inside iframes aren't watched. Local files (`file:`) aren't checked yet.
-- A blocked page may show for a split second before the warning replaces it. A page opened in the very
-  first moments after the extension is installed or started may not be checked yet.
+- A blocked page may show for a split second before the warning replaces it. A page that loads while the
+  browser is still starting is checked as soon as the extension is running, usually within a third of a second.
 - Small sites that sell something for a brand ("Google Ads agency - client login") can be stopped at the
   password field. "I understand the risk" lets you continue, and "Report a mistake" tells us.
 
