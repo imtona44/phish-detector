@@ -227,3 +227,17 @@ async function launchWithOpenPage(url, restart) {
   await context.page.goto(url).catch(() => {}); // fails if the block page is already replacing it
   return context;
 }
+
+test('every icon shows the whole logo', async ({ page, extensionId }) => {
+  await page.goto(`chrome-extension://${extensionId}/ui/popup.html`);
+  const colours = await page.evaluate(() => Promise.all(Object.entries(chrome.runtime.getManifest().icons).map(async ([size, file]) => {
+    const image = await createImageBitmap(await (await fetch(chrome.runtime.getURL(file))).blob());
+    const canvas = new OffscreenCanvas(+size, +size).getContext('2d');
+    canvas.drawImage(image, 0, 0);
+    return [0.5, 0.93].map((y) => [...canvas.getImageData(size / 2, Math.floor(size * y), 1, 1).data].join());
+  })));
+  for (const [middle, bottom] of colours) {
+    expect(middle).toBe('255,107,87,255'); // the odd fish
+    expect(bottom).toBe('154,216,245,255'); // the lower fish
+  }
+});
