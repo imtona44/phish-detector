@@ -11,7 +11,7 @@
 import { promises as dns } from 'node:dns';
 import tls from 'node:tls';
 import { writeFile } from 'node:fs/promises';
-import { SOURCES, fetchText, fetchTrancoTop } from './sources.js';
+import { SOURCES, sourceText, fetchTrancoTop } from './sources.js';
 import { parseDomainList } from './lists-lib.js';
 import { registrableDomain, publicSuffix } from '../extension/engine/domain.js';
 import { CURATED_BRANDS as BRANDS, brandWords } from '../extension/engine/brands/index.js';
@@ -45,7 +45,7 @@ async function proof(domain, official) {
 }
 
 const top = await fetchTrancoTop(1_000_000);
-const listed = new Set((await Promise.all(SOURCES.filter((s) => s.kind === 'domains').map((s) => fetchText(s.url)))).flatMap(parseDomainList));
+const listed = new Set((await Promise.all(SOURCES.filter((s) => s.kind === 'domains').map(sourceText))).flatMap(parseDomainList));
 
 const candidates = [];
 for (const [key, brand] of Object.entries(BRANDS)) {

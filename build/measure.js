@@ -3,7 +3,7 @@
 //  2. Tranco ranks 100k–1M, on open (moment 1): blocks must stay at or below 0.05%; each one is listed for review.
 //  3. Tranco ranks 100k–1M, at a sensitive field (moment 2, URL signals only): at or below 0.10%; listed by check.
 //  4. Rules-only catch rate on listed phishing links (stand-in for "not yet listed"), reported only.
-import { fetchTrancoTop, fetchText, SOURCES } from './sources.js';
+import { fetchTrancoTop, sourceText, SOURCES } from './sources.js';
 import { parseUrlList } from './lists-lib.js';
 import { registrableDomain } from '../extension/engine/domain.js';
 import { urlEvidence } from '../extension/engine/evidence.js';
@@ -51,7 +51,7 @@ for (const [code, domains] of [...byCode].sort((a, b) => b[1].length - a[1].leng
 }
 
 const linksSource = SOURCES.find((s) => s.kind === 'urls');
-const links = parseUrlList(await fetchText(linksSource.url)).slice(0, 20_000);
+const links = parseUrlList(await sourceText(linksSource)).slice(0, 20_000);
 const onOpen = links.filter((u) => verdictFor(`http://${u}`, 1).action === 'block').length;
 const atField = links.filter((u) => verdictFor(`http://${u}`, 2).action === 'block').length;
 console.log(`Rules only, ${links.length} phishing links: ${pct(onOpen, links.length)} blocked on open; ${pct(atField, links.length)} by the time a sensitive field is used (URL signals only, so a lower bound).`);

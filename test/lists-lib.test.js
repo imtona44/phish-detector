@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseDomainList, parseUrlList, filterDomains, filterUrls, checkGates, assembleRelease, REBASE_DELTA_RATIO,
-  sourcesFreshness, downloadPrevious, findUserHosts,
+  sourcesFreshness, downloadPrevious, findUserHosts, mergeEntries,
 } from '../build/lists-lib.js';
 import { fingerprintAll, fingerprint, FingerprintSet, sha256Hex, fromBuffer } from '../extension/engine/fingerprint.js';
 
@@ -136,4 +136,16 @@ test('a missing previous release is only accepted for the first publish', async 
   t.mock.method(globalThis, 'fetch', async () => new Response('not found', { status: 404 }));
   await assert.rejects(downloadPrevious('https://example.test/lists/'), /first publish/);
   assert.equal(await downloadPrevious('https://example.test/lists/', { allowFirstPublish: true }), null);
+});
+
+test('an unreachable source keeps its published entries and its old date', async () => {
+  const published = await fingerprintAll(['from-a.com', 'from-b.com']);
+  const now = await fingerprintAll(['from-a.com', 'new-in-a.com']); // b is down
+  assert.deepEqual([...mergeEntries(published, now)], [...await fingerprintAll(['from-a.com', 'from-b.com', 'new-in-a.com'])]);
+
+  const day = 24 * 3600 * 1000;
+  const previous = { created: '2026-12-01T00:00:00.000Z', sources: [{ name: 'b', url: 'b', sha256: 'bb', updated: '2026-12-01T00:00:00.000Z' }] };
+  const { sources, staleSources } = sourcesFreshness({ now: new Date(Date.parse(previous.created) + 8 * day), sources: [{ name: 'b', url: 'b' }], previous });
+  assert.deepEqual(sources, previous.sources);
+  assert.deepEqual(staleSources, ['b']);
 });

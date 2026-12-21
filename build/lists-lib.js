@@ -1,6 +1,6 @@
 // Pure building blocks of the list build. build-lists.js wires them to the network.
 import { registrableDomain, hostLevels } from '../extension/engine/domain.js';
-import { normalizeDomain, normalizeUrl, hasScheme, diff, toBuffer, fromBuffer, sha256Hex } from '../extension/engine/fingerprint.js';
+import { normalizeDomain, normalizeUrl, hasScheme, diff, applyDelta, sortedUnique, toBuffer, fromBuffer, sha256Hex } from '../extension/engine/fingerprint.js';
 
 export const REBASE_AFTER_MS = 7 * 24 * 3600 * 1000; // new base at least weekly
 export const REBASE_DELTA_RATIO = 0.25; // ...or when changes exceed 25% of the base
@@ -106,6 +106,8 @@ export function sourcesFreshness({ now, sources, previous }) {
   const dated = sources.map((src) => {
     const old = before.get(src.url);
     const unchanged = old && src.sha256 && old.sha256 === src.sha256;
+    // Unreachable this time (no checksum): keep what the previous build knew about it.
+    if (!src.sha256) return { ...src, sha256: old?.sha256, updated: old?.updated ?? previous?.sourcesUpdated ?? previous?.created ?? now.toISOString() };
     return { ...src, updated: unchanged ? old.updated ?? previous.sourcesUpdated ?? previous.created : now.toISOString() };
   });
   const sourcesUpdated = dated.map((src) => src.updated).sort().at(-1);
@@ -190,5 +192,17 @@ export async function downloadPrevious(baseUrl, { allowFirstPublish = false } = 
   };
   const domainsFile = await get(manifest.base.files.domains);
   const urlsFile = await get(manifest.base.files.urls);
-  return { manifest, domainsBase: fromBuffer(domainsFile.bytes), urlsBase: fromBuffer(urlsFile.bytes), baseFiles: [domainsFile, urlsFile] };
+  const domainsBase = fromBuffer(domainsFile.bytes);
+  const urlsBase = fromBuffer(urlsFile.bytes);
+  // current(): what users have now, i.e. the base with the published changes applied.
+  const current = async () => {
+    if (!manifest.delta) return { domains: domainsBase, urls: urlsBase };
+    const [da, dr, ua, ur] = await Promise.all(['domainsAdded', 'domainsRemoved', 'urlsAdded', 'urlsRemoved']
+      .map(async (k) => fromBuffer((await get(manifest.delta.files[k])).bytes)));
+    return { domains: applyDelta(domainsBase, da, dr), urls: applyDelta(urlsBase, ua, ur) };
+  };
+  return { manifest, domainsBase, urlsBase, baseFiles: [domainsFile, urlsFile], current };
 }
+
+// A source was unreachable: keep every published entry (some came from it) and add the new ones.
+export const mergeEntries = (a, b) => sortedUnique([...a, ...b]);

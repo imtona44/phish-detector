@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+
 // Where the lists come from. Terms were checked on 2026-12-21 (see NOTICE).
 // verified: every entry was confirmed by an analyst before it was listed. Entries from the other
 // sources never block a whole site that is in the top 1M (see filterDomains).
@@ -26,6 +28,16 @@ export async function fetchText(url) {
   const res = await fetch(url, { signal: AbortSignal.timeout(180_000) });
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   return res.text();
+}
+
+// The sources as last saved by build-lists.js (--save), so tests and measurements don't download
+// the same files again from volunteer-run servers. Falls back to the network.
+export async function sourceText(source) {
+  try {
+    return await readFile(new URL(`../site/sources/${SOURCES.indexOf(source)}.txt`, import.meta.url), 'utf8');
+  } catch {
+    return fetchText(source.url);
+  }
 }
 
 // Tranco (https://tranco-list.eu): research ranking of the most popular sites.

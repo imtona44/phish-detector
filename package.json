@@ -11,7 +11,8 @@
     "build:lists": "node build/build-lists.js",
     "update:sites": "node build/update-country-sites.js",
     "check:brands": "node build/check-brands.js",
-    "measure": "node build/measure.js"
+    "measure": "node build/measure.js",
+    "test:real": "node test/real/run.js"
   },
   "engines": {
     "node": ">=22"
