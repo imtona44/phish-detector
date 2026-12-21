@@ -69,7 +69,7 @@ function deceptiveIdnLabel(label) {
 // Governments whose site is gov.xx itself, where the registry doesn't treat gov.xx as a suffix.
 // A fixed list, because on many open endings (gov.cc, gov.ws) anyone could register it.
 const REAL_GOV = new Set(`gov.ab.ca gov.bc.ca gov.mb.ca gov.nb.ca gov.nl.ca gov.ns.ca gov.nt.ca gov.nu.ca gov.on.ca
-  gov.pe.ca gov.sk.ca gov.yk.ca gov.am gov.bg gov.bi gov.cv gov.cz gov.gg gov.hu gov.ie gov.im gov.je gov.krd gov.ky
+  gov.edmonton.ab.ca gov.spb.ru gov.pe.ca gov.sk.ca gov.yk.ca gov.am gov.bg gov.bi gov.cv gov.cz gov.gg gov.hu gov.ie gov.im gov.je gov.krd gov.ky
   gov.si gov.sk gov.sr gov.st gov.tc gov.vg gov.vu gov.scot gov.wales gov.uk`.split(/\s+/));
 
 export function urlEvidence(href, { popular }) {
@@ -96,11 +96,12 @@ export function urlEvidence(href, { popular }) {
   const subdomainWords = [...subLabels, ...(shared ? [label] : [])].flatMap((l) => l.split('-'));
 
   // Real government sites sit under a government suffix (gov.ph), which is never part of these words.
-  if (!REAL_GOV.has(reg) && [...nameWords, ...subdomainWords].includes('gov')) add('fake-gov', 'risk', { domain: reg });
+  // Only governments, the military, schools and (in India) banks can register under these.
+  const restricted = /^(gov|mil|edu|bank|(gov|gob|gouv|govt|gub|go|mil|edu|ac|bank)\.[a-z]{2})$/.test(suffix) || REAL_GOV.has(reg);
+  if (!restricted && ![...REAL_GOV].some((g) => host.endsWith(`.${g}`)) && [...nameWords, ...subdomainWords].includes('gov')) add('fake-gov', 'risk', { domain: reg });
 
   if (popular || officialBrand(host)) return evidence;
-  // Only governments, the military and schools can register here: visa.gov.bd is about visas, not Visa.
-  if (/(^|\.)(gov|gob|gouv|govt|gub|go|mil|edu|ac)(\.[a-z]{2})?$/.test(suffix) || REAL_GOV.has(reg)) return evidence;
+  if (restricted) return evidence; // visa.gov.bd is about visas, not Visa
 
   for (const [key, brand] of Object.entries(BRANDS)) {
     if (brand.unrelated?.includes(reg)) continue; // a different company with the same name

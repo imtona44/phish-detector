@@ -6,7 +6,7 @@ export default {
   microsoft: { name: 'Microsoft', companyTool: true, domains: ['microsoft.com', 'microsoftonline.com', 'live.com', 'outlook.com', 'office.com', 'office365.com', 'microsoft365.com', 'msn.com', 'bing.com', 'skype.com', 'xbox.com', 'azure.com', 'microsoft.us', 'microsoftonline.us', 'office365.us', 'microsoft.de', 'microsoft.cn', 'microsoft.co.il', 'microsoft.design', 'microsoftonline.de', 'office365.de'] },
   google: { name: 'Google', companyTool: true, countrySites: true, domains: ['google.com', 'gmail.com', 'youtube.com'] },
   apple: { name: 'Apple', caseSensitiveName: true, countrySites: true, domains: ['apple.com', 'icloud.com', 'apple.co', 'apple.news'] },
-  yahoo: { name: 'Yahoo', countrySites: true, domains: ['yahoo.com', 'yahoo.net', 'yahoo.cloud'] },
+  yahoo: { name: 'Yahoo', countrySites: true, domains: ['yahoo.com', 'yahoo.net', 'yahoo.cloud', 'yahoo.co.jp', 'yahoo.ne.jp'] },
   adobe: { name: 'Adobe', companyTool: true, domains: ['adobe.com', 'adobe.io', 'adobe.net', 'adobe.fr'] },
   dropbox: { name: 'Dropbox', companyTool: true, domains: ['dropbox.com'] },
   docusign: { name: 'DocuSign', companyTool: true, domains: ['docusign.com', 'docusign.net'] },
@@ -28,13 +28,13 @@ export default {
   // Shopping, streaming, gaming
   amazon: { name: 'Amazon', countrySites: true, domains: ['amazon.com', 'amazon.co.uk', 'amazon.de', 'amazon.fr', 'amazon.it', 'amazon.es', 'amazon.ca', 'amazon.co.jp', 'amazon.in', 'amazon.com.au', 'amazon.com.br', 'amazon.com.mx', 'amazon.com.tr', 'amazon.com.be', 'amazon.nl', 'amazon.pl', 'amazon.se', 'amazon.ie', 'amazon.ae', 'amazon.sa', 'amazon.eg', 'amazon.sg', 'amazon.co.za'] },
   ebay: { name: 'eBay', countrySites: true, domains: ['ebay.com', 'ebay.co.uk', 'ebay.de'] },
-  walmart: { name: 'Walmart', countrySites: true, domains: ['walmart.com', 'wal-mart.com'] },
+  walmart: { name: 'Walmart', countrySites: true, unrelated: ['wallart.com'], domains: ['walmart.com', 'wal-mart.com'] },
   netflix: { name: 'Netflix', domains: ['netflix.com', 'netflix.net'] },
   spotify: { name: 'Spotify', domains: ['spotify.com', 'spotify.net', 'spotify.dev', 'spotify.design'] },
   steam: { name: 'Steam', caseSensitiveName: true, domains: ['steampowered.com', 'steamcommunity.com'] },
   roblox: { name: 'Roblox', domains: ['roblox.com'] },
   epicgames: { name: 'Epic Games', caseSensitiveName: true, domains: ['epicgames.com', 'epicgames.dev'] },
-  booking: { name: 'Booking.com', caseSensitiveName: true, countrySites: true, typos: false, domains: ['booking.com'] },
+  booking: { name: 'Booking.com', caseSensitiveName: true, countrySites: true, typos: false, domains: ['booking.com', 'booking.cn'] },
   airbnb: { name: 'Airbnb', countrySites: true, domains: ['airbnb.com'] },
 
   // Delivery
@@ -51,7 +51,7 @@ export default {
   capitalone: { name: 'Capital One', caseSensitiveName: true, domains: ['capitalone.com'] },
   americanexpress: { name: 'American Express', domains: ['americanexpress.com', 'americanexpress.co.in'] },
   hsbc: { name: 'HSBC', countrySites: true, domains: ['hsbc.com', 'hsbc.co.uk'] },
-  visa: { name: 'Visa', caseSensitiveName: true, domains: ['visa.com'] },
+  visa: { name: 'Visa', caseSensitiveName: true, domains: ['visa.com', 'visa.ca', 'visa.co.uk', 'visa.de', 'visa.fr', 'visa.es', 'visa.com.hk', 'visa.com.sg', 'visa.co.jp', 'visa.com.au', 'visa.com.br', 'visa.com.mx', 'visa.com.ar', 'visa.com.co', 'visa.co.in', 'visa.com.tw', 'visa.cn', 'visa.pl'] },
   mastercard: { name: 'Mastercard', caseSensitiveName: true, domains: ['mastercard.com', 'mastercard.com.au', 'mastercard.co.uk', 'mastercard.co.jp', 'mastercard.com.br', 'mastercard.pl', 'mastercard.ua', 'mastercard.rs', 'mastercard.co.in'] },
   stripe: { name: 'Stripe', caseSensitiveName: true, typos: false, domains: ['stripe.com', 'stripe.network', 'stripe.dev', 'stripe.press'] },
 

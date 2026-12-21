@@ -31,11 +31,9 @@ export function createEnforcer({ open, committedUrl, replaceTab, isBlockPage, sl
     active.set(tabId, blockUrl);
     try {
       for (let i = 0; i < ATTEMPTS; i++) {
-        try {
-          await open(tabId, active.get(tabId));
-        } catch (e) {
-          console.warn('Opening the block page failed, trying again', e); // e.g. the tab is being dragged
-        }
+        // Not awaited: the browser's answer can fail (the tab is being dragged) or never come.
+        // What counts is what the tab shows.
+        Promise.resolve(open(tabId, active.get(tabId))).catch((e) => console.warn('Opening the block page failed', e));
         if (await shown(tabId)) return;
       }
       await replaceTab(tabId, active.get(tabId));

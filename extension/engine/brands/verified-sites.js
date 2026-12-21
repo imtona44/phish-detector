@@ -4,9 +4,8 @@
 export default {
   adobe: ['adobe.de', 'adobe.info'],
   airbnb: ['airbnb.ae', 'airbnb.al', 'airbnb.am', 'airbnb.at', 'airbnb.az', 'airbnb.ba', 'airbnb.be', 'airbnb.ca', 'airbnb.cat', 'airbnb.ch', 'airbnb.cl', 'airbnb.cn', 'airbnb.co.cr', 'airbnb.co.id', 'airbnb.co.in', 'airbnb.co.kr', 'airbnb.co.nz', 'airbnb.co.uk', 'airbnb.co.ve', 'airbnb.co.za', 'airbnb.com.ar', 'airbnb.com.au', 'airbnb.com.bo', 'airbnb.com.br', 'airbnb.com.bz', 'airbnb.com.co', 'airbnb.com.ec', 'airbnb.com.ee', 'airbnb.com.gt', 'airbnb.com.hk', 'airbnb.com.hn', 'airbnb.com.mt', 'airbnb.com.my', 'airbnb.com.ni', 'airbnb.com.pa', 'airbnb.com.pe', 'airbnb.com.ph', 'airbnb.com.py', 'airbnb.com.ro', 'airbnb.com.sg', 'airbnb.com.sv', 'airbnb.com.tr', 'airbnb.com.tw', 'airbnb.com.ua', 'airbnb.com.vn', 'airbnb.cz', 'airbnb.de', 'airbnb.dk', 'airbnb.es', 'airbnb.fi', 'airbnb.fr', 'airbnb.gr', 'airbnb.gy', 'airbnb.hu', 'airbnb.ie', 'airbnb.is', 'airbnb.it', 'airbnb.jp', 'airbnb.lt', 'airbnb.lu', 'airbnb.lv', 'airbnb.me', 'airbnb.mx', 'airbnb.nl', 'airbnb.no', 'airbnb.org', 'airbnb.pl', 'airbnb.pt', 'airbnb.rs', 'airbnb.se', 'airbnb.si', 'airbnb.tools'],
-  amazon: ['amazon.com.mx', 'amazon.com.tr', 'amazon.jp'],
+  amazon: ['amazon.jp'],
   apple: ['apple.cn', 'apple.co.jp', 'apple.com.cn', 'apple.com.tw', 'apple.de', 'apple.ru'],
-  bdo: ['bdo.global', 'bdo.in', 'bdo.ru'],
   capitalone: ['capitalone.ca'],
   citi: ['citibank.ae', 'citibank.co.id', 'citibank.co.kr', 'citibank.com.cn', 'citibank.com.hk', 'citibank.com.sg', 'citibank.pl'],
   ebay: ['ebay.at', 'ebay.be', 'ebay.ca', 'ebay.ch', 'ebay.com.au', 'ebay.com.cn', 'ebay.com.hk', 'ebay.com.my', 'ebay.com.sg', 'ebay.es', 'ebay.fr', 'ebay.ie', 'ebay.in', 'ebay.io', 'ebay.it', 'ebay.nl', 'ebay.ph', 'ebay.pl', 'ebay.us'],

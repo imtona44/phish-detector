@@ -15,5 +15,10 @@ export const LEGIT = [
   'https://shopee.ph/', 'https://www.lazada.com.ph/',
   // Smaller sites with logins, names near a brand, and government sites on gov.xx
   'https://news.ycombinator.com/login', 'https://lobste.rs/login', 'https://www.mobile.de/', 'https://cash.app/', 'https://www.gov.je/',
+  // Addresses that contain a brand name for an honest reason
+  'https://github.gatech.edu/', 'https://visa.visitsaudi.com/', 'https://visa.vfsglobal.com/', 'https://zoom.us/signin',
+  // Shops and logins that show other companies' names
+  'https://www.shopify.com/login', 'https://wordpress.com/log-in', 'https://account.proton.me/login', 'https://gitlab.com/users/sign_in',
+  'https://www.etsy.com/', 'https://stackoverflow.com/users/login', 'https://www.kraken.com/', 'https://www.jarir.com/', 'https://www.noon.com/',
   'https://www.gov.uk/', 'https://en.wikipedia.org/wiki/Phishing', 'https://www.weebly.com/', 'https://pages.github.com/',
 ];

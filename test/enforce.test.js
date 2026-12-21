@@ -36,6 +36,19 @@ test('tries again when the page cancels the block page or the browser refuses', 
   assert.deepEqual([b.log.opened, b.log.replaced], [2, 0]);
 });
 
+test('a browser that never answers does not stop it', async () => {
+  let opened = 0;
+  const enforce = createEnforcer({
+    isBlockPage: (url) => url === BLOCK,
+    open: () => { opened++; return new Promise(() => {}); },
+    committedUrl: async () => (opened > 1 ? BLOCK : 'https://evil.example/'),
+    replaceTab: async () => {},
+    sleep: async () => {},
+  });
+  await enforce(1, BLOCK);
+  assert.equal(opened, 2);
+});
+
 test('a page that always wins loses its tab', async () => {
   const { enforce, log } = setup({ winsAfter: Infinity });
   await enforce(1, BLOCK);

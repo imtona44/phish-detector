@@ -142,3 +142,9 @@ test('mixed-language names are fine as long as each word is in one script', () =
   only(`https://${puny('раураl')}/`, 'punycode', 'risk');
   only(`https://${puny('аррӏе-login')}/`, 'punycode', 'risk');
 });
+
+test('restricted endings need the country part: .ac alone is open to anyone', () => {
+  only('https://paypal.ac/', 'brand-unofficial-domain', 'hard');
+  assert.deepEqual(ev('https://visa.ac.uk/'), []);
+  assert.deepEqual(ev('https://mtdrelmbs.pnb.bank.in/'), []);
+});
