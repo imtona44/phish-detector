@@ -37,10 +37,13 @@ never sends the pages you visit anywhere.
 
 ## Install (developer mode)
 
-1. Download or clone this repository
+1. Download the `phish-detector` zip from the [latest release](https://github.com/imtona44/phish-detector/releases/latest) and unzip it somewhere it can stay
 2. Open `chrome://extensions` (Brave: `brave://extensions`, Edge: `edge://extensions`)
 3. Turn on **Developer mode** and click **Load unpacked**
-4. Choose the `extension` folder
+4. Choose the unzipped `phish-detector` folder (the one with `manifest.json` in it)
+
+The phishing list downloads by itself within a minute and stays up to date. The extension itself doesn't:
+to update it, download the newer release and replace the folder. Working from a clone? Load the `extension` folder.
 
 ## Phishing lists
 
