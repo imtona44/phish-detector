@@ -4,6 +4,7 @@
 // Picked from the hosts with the most reported phishing subdomains (2026-12-21). Hosts where real
 // companies run official pages (tumblr.com, readme.io, typeform.com, app.link) don't belong here.
 export const FREE_HOSTING = `
+  app.github.dev
   000.pe 000webhostapp.com 16mb.com 25u.com 2waky.com 42web.io 4dq.com 4everland.app 4pu.com aba.vg
   arweave.net atwebpages.com beget.tech blogspot.ae blogspot.al blogspot.am blogspot.ba blogspot.be
   blogspot.bg blogspot.ca blogspot.ch blogspot.cl blogspot.co.at blogspot.co.id blogspot.co.il blogspot.co.ke

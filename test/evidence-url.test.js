@@ -172,3 +172,14 @@ test('school endings excuse everyday words, not impersonation', () => {
   only('https://paypal-login.edu.pl/', 'brand-with-words', 'risk');
   assert.deepEqual(ev('https://bpi.ac.th/'), []);
 });
+
+test('company test servers and booking or visa businesses are ordinary', () => {
+  for (const host of ['github.dev.mycompany.com', 'slack.dev.mycompany.com', 'google.dev.mycompany.com', 'online-booking.myhotel.com', 'www.booking.myhotel.com',
+    'secure-booking.villarosa.it', 'villarosa-booking.com', 'hotel-booking.de', 'china-visa.com']) {
+    assert.ok(ev(`https://${host}/`).every((e) => e.kind === 'risk'), host);
+    if (/booking|visa/.test(host)) assert.deepEqual(ev(`https://${host}/`), [], host);
+  }
+  only('https://booking.com.guest-check.xyz/', 'brand-in-subdomain', 'hard');
+  only('https://booking.xyz/', 'brand-unofficial-domain', 'risk');
+  only('https://paypal-login.app.github.dev/', 'brand-in-subdomain', 'hard'); // anyone can publish there
+});

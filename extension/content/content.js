@@ -25,7 +25,9 @@
       const form = field.form;
       if (!form) return [];
       const buttons = [...getElements.call(form)].map((el) => getAttribute.call(el, 'formaction')).filter(Boolean);
-      return [getAttribute.call(form, 'action') || location.href, ...buttons].slice(0, 20);
+      // One per address: a pile of decoy buttons must not push the real one off the end.
+      const host = (to) => attempt(() => new URL(to, location.href).host, to);
+      return [...new Map([getAttribute.call(form, 'action') || location.href, ...buttons].map((to) => [host(to), to.slice(0, 500)])).values()].slice(0, 200);
     }, []),
   });
 

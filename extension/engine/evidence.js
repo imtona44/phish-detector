@@ -116,6 +116,10 @@ export function urlEvidence(href, { popular }) {
 // Names that are also everyday words or short acronyms (steam, visa, bir): on their own they prove little.
 const isOrdinary = (key, brand) => brand.ordinaryWord || key.length < 5;
 
+// Endings that make a copied address look official. Not .dev, .io or .tools: slack.dev.my-company.com is
+// a company's own test server.
+const COPIED_ENDING = /\.(com|org|net|(?!io$|me$|co$|ai$)[a-z]{2})$/;
+
 // The strongest finding for one brand, or null.
 function brandEvidence(key, brand, { host, shared, reg, name, nameWords, subdomainWords }) {
   const words = brandWords(key, brand);
@@ -133,13 +137,13 @@ function brandEvidence(key, brand, { host, shared, reg, name, nameWords, subdoma
   // paypa1-login.com, paypa1.weebly.com: a brand word with letters swapped has no honest reading.
   const swapped = [...nameWords, ...(shared ? subdomainWords : [])].find((w) => !words.includes(w) && words.some((k) => k.length >= 5 && normalizeHomoglyphs(w) === k));
   if (swapped) return { code: 'lookalike', kind: 'hard', params: { ...params, word: normalizeHomoglyphs(swapped) } };
-  if (nameWords.some((w) => words.includes(w))) return { code: 'brand-with-words', kind: 'risk', params };
+  if (!brand.genericTrade && nameWords.some((w) => words.includes(w))) return { code: 'brand-with-words', kind: 'risk', params };
   // paypal.com.secure-login.xyz copies a whole official address. The only honest sites that do are
   // library proxies (www.linkedin.com.ezproxy.my-school.org), so those wait for a sensitive field.
   const sub = `.${host.slice(0, -reg.length)}`;
-  if (brand.domains.some((d) => d.length >= 6 && sub.includes(`.${d}.`))) return { code: 'brand-in-subdomain', kind: /proxy/.test(sub) ? 'risk' : 'hard', params };
+  if (brand.domains.some((d) => d.length >= 6 && COPIED_ENDING.test(d) && sub.includes(`.${d}.`))) return { code: 'brand-in-subdomain', kind: /proxy/.test(sub) ? 'risk' : 'hard', params };
   const label = subdomainWords.find((w) => words.includes(w));
-  if (label) {
+  if (label && !(brand.genericTrade && !shared)) {
     // On free hosting anyone can take any name: paypal-login.weebly.com has no honest reading,
     // apple-pie-recipes.weebly.com does.
     if (shared) return { code: 'brand-in-subdomain', kind: isOrdinary(key, brand) || brand.commonSubdomain ? 'risk' : 'hard', params };
@@ -169,11 +173,11 @@ function withoutMentions(text) {
     const names = Object.values(BRANDS).flatMap((b) => [b.name, ...(b.aliases ?? [])]).sort((a, b) => b.length - a.length).map(escapeRegExp).join('|');
     const phrases = [
       '(?:sign|log)[ -]?(?:in|on|up)\\s+(?:with|via|using|through)', 'register\\s+(?:with|via|using)', 'continue\\s+with',
-      '(?:pay|check\\s?out|buy|donate|book|order)\\s+(?:with|via|using|through|on)', '(?:follow|find|like|contact|message)\\s+us\\s+(?:on|via|at)',
+      '(?:pay|check\\s?out|buy|donate|book|order)\\s+(?:with|via|using|through|on|by)', '(?:follow|find|like|contact|message)\\s+us\\s+(?:on|via|at)',
       'we\\s+accept', '(?:shipping|shipped|delivery|delivered|payments?|powered|hosted|secured)\\s+(?:with|via|by)', 'available\\s+on',
       '(?:plugin|integration|alternatives?|guide|tutorial|template)s?\\s+(?:for|to)',
     ].join('|');
-    const item = `(?:your\\s+|an?\\s+)?(?:${names}|e-?mail|phone|sso)`;
+    const item = `(?:your\\s+|an?\\s+)?(?:microsoft 365|office 365|amex|${names}|(?:credit|debit)?\\s*cards?|e-?mail|phone|sso)`;
     mention = new RegExp(`(?<![\\p{L}\\p{N}])(?:${phrases})\\s+${item}(?:\\s*(?:,|/|&|\\bor\\b|\\band\\b)+\\s*${item})*`
       + `(?:\\s+(?:account|to continue|instead|now|here))?(?=\\s*(?:$|[|\\n·•–—.!?)]|-\\s))`, 'giu');
   }

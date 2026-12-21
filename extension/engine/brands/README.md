@@ -15,6 +15,7 @@ gcash: {                    // key: the word attackers fake in domains (gcash-ve
   unrelated: ['kraken.io'],  // optional: domains of a different company with the same name; brand rules skip them
   excludeWords: ['messenger'], // optional: official labels that are ordinary words, not brand words
   ordinaryWord: true,       // optional: the key is an everyday word (steam, apple): on free hosting it only counts at a sensitive field
+  genericTrade: true,       // optional: whole trades use the word (hotel-booking.de, china-visa.com), so inside a longer name it means nothing
   commonSubdomain: true,    // optional: sites normally set it up as a subdomain (booking.my-hotel.com, github.my-company.com)
   caseSensitiveName: true,  // optional: name and aliases only match in page titles with this exact capitalization
 },

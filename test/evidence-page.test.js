@@ -78,7 +78,8 @@ test('containsWord respects word boundaries in any script', () => {
 test('shops and logins that only mention a company are fine', () => {
   for (const title of ['Pay with PayPal', 'Checkout - We accept Visa and Mastercard', 'Follow us on Facebook', 'Shipping by DHL or FedEx',
     'Sign up with Google', 'Sign in with Google or Facebook', 'Sign in with your Google account', 'Login via Facebook', 'Bloom Flowers | Continue with Apple',
-    'WooCommerce plugin for PayPal', 'Continue with email or Google', 'Pay with PayPal now', 'Checkout with PayPal - Bloom Flowers']) {
+    'WooCommerce plugin for PayPal', 'Continue with email or Google', 'Pay with PayPal now', 'Pay with PayPal or credit card', 'We accept Visa, Mastercard and Amex', 'Pay by Visa or Mastercard',
+    'Sign in using your Microsoft 365 account', 'Checkout with PayPal - Bloom Flowers']) {
     assert.deepEqual(codes(facts({ title }), 'https://bloom-flowers.shop/'), [], title);
   }
 });

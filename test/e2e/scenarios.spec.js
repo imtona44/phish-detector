@@ -151,7 +151,7 @@ for (const attack of ['clobber-form', 'clobber-title', 'clobber-query', 'closed-
   });
 }
 
-for (const attack of ['rewrite-page', 'decoy-button', 'outside-button']) {
+for (const attack of ['rewrite-page', 'decoy-button', 'many-decoys', 'outside-button']) {
   test(`${attack} cannot hide the sensitive field`, async ({ page }) => {
     await page.goto(site('somesite-xyz.test', `attack/${attack}`));
     await page.waitForTimeout(700);

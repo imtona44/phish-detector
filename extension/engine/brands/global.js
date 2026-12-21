@@ -12,7 +12,7 @@ export default {
   docusign: { name: 'DocuSign', commonSubdomain: true, domains: ['docusign.com', 'docusign.net'] },
   zoom: { name: 'Zoom', commonSubdomain: true, ordinaryWord: true, caseSensitiveName: true, domains: ['zoom.us', 'zoom.com', 'zoom.com.cn'] },
   slack: { name: 'Slack', commonSubdomain: true, ordinaryWord: true, caseSensitiveName: true, domains: ['slack.com', 'slack.engineering', 'slack.help', 'slack.dev'] },
-  github: { name: 'GitHub', commonSubdomain: true, domains: ['github.com', 'github.blog', 'github.community', 'github.careers', 'github.net', 'github.dev'] },
+  github: { name: 'GitHub', commonSubdomain: true, unrelated: ['github.dev'], domains: ['github.com', 'github.blog', 'github.community', 'github.careers', 'github.net'] },
 
   // Social and messaging
   facebook: { name: 'Facebook', excludeWords: ['messenger'], domains: ['facebook.com', 'fb.com', 'messenger.com', 'meta.com', 'facebook.net', 'facebook.design', 'facebook.fr', 'facebook.nl', 'facebook.it', 'facebook.es', 'facebook.se', 'facebook.pl', 'facebook.us', 'facebook.co', 'facebook.com.es'] },
@@ -34,7 +34,7 @@ export default {
   steam: { name: 'Steam', commonSubdomain: true, ordinaryWord: true, caseSensitiveName: true, domains: ['steampowered.com', 'steamcommunity.com'] },
   roblox: { name: 'Roblox', domains: ['roblox.com'] },
   epicgames: { name: 'Epic Games', caseSensitiveName: true, domains: ['epicgames.com', 'epicgames.dev'] },
-  booking: { name: 'Booking.com', commonSubdomain: true, ordinaryWord: true, caseSensitiveName: true, countrySites: true, typos: false, domains: ['booking.com', 'booking.cn'] },
+  booking: { name: 'Booking.com', genericTrade: true, commonSubdomain: true, ordinaryWord: true, caseSensitiveName: true, countrySites: true, typos: false, domains: ['booking.com', 'booking.cn'] },
   airbnb: { name: 'Airbnb', countrySites: true, domains: ['airbnb.com', 'airbnb.io', 'airbnb.design', 'airbnb.tech'] },
 
   // Delivery
@@ -51,7 +51,7 @@ export default {
   capitalone: { name: 'Capital One', caseSensitiveName: true, domains: ['capitalone.com'] },
   americanexpress: { name: 'American Express', domains: ['americanexpress.com', 'americanexpress.co.in'] },
   hsbc: { name: 'HSBC', countrySites: true, domains: ['hsbc.com', 'hsbc.co.uk', 'hsbc.us', 'hsbc.com.cn', 'hsbc.de', 'hsbc.fr', 'hsbc.com.br', 'hsbc.ca', 'hsbc.com.tr'] },
-  visa: { name: 'Visa', commonSubdomain: true, ordinaryWord: true, caseSensitiveName: true, domains: ['visa.com', 'visa.ca', 'visa.co.uk', 'visa.de', 'visa.fr', 'visa.es', 'visa.com.hk', 'visa.com.sg', 'visa.co.jp', 'visa.com.au', 'visa.com.br', 'visa.com.mx', 'visa.com.ar', 'visa.com.co', 'visa.co.in', 'visa.com.tw', 'visa.cn', 'visa.pl'] },
+  visa: { name: 'Visa', genericTrade: true, commonSubdomain: true, ordinaryWord: true, caseSensitiveName: true, domains: ['visa.com', 'visa.ca', 'visa.co.uk', 'visa.de', 'visa.fr', 'visa.es', 'visa.com.hk', 'visa.com.sg', 'visa.co.jp', 'visa.com.au', 'visa.com.br', 'visa.com.mx', 'visa.com.ar', 'visa.com.co', 'visa.co.in', 'visa.com.tw', 'visa.cn', 'visa.pl'] },
   mastercard: { name: 'Mastercard', caseSensitiveName: true, domains: ['mastercard.com', 'mastercard.com.au', 'mastercard.co.uk', 'mastercard.co.jp', 'mastercard.com.br', 'mastercard.pl', 'mastercard.ua', 'mastercard.rs', 'mastercard.co.in'] },
   stripe: { name: 'Stripe', commonSubdomain: true, ordinaryWord: true, caseSensitiveName: true, typos: false, domains: ['stripe.com', 'stripe.network', 'stripe.dev', 'stripe.press'] },
 
