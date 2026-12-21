@@ -114,3 +114,9 @@ test('brand sites with proven ownership are official; unproven endings are not',
   for (const host of ['www.airbnb.ch', 'www.hsbc.com.hk', 'www.google.com.sa', 'www.amazon.sa']) assert.deepEqual(ev(`https://${host}/`), [], host);
   for (const host of ['www.roblox.com.et', 'roblox.com.bz', 'roblox.ly', 'paypal.xyz']) only(`https://${host}/`, 'brand-unofficial-domain', 'hard');
 });
+
+test('free website builders: each customer name is its own site', () => {
+  only('https://paypal-login.weebly.com/', 'brand-in-subdomain', 'hard');
+  only('https://metamask-wallet.godaddysites.com/', 'brand-in-subdomain', 'hard');
+  for (const href of ['https://www.weebly.com/login', 'https://my-bakery.weebly.com/', 'https://glitch.me/']) assert.deepEqual(ev(href), [], href);
+});

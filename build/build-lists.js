@@ -5,7 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { SOURCES, fetchText, fetchTrancoTop } from './sources.js';
-import { parseDomainList, parseUrlList, filterDomains, filterUrls, checkGates, assembleRelease, downloadPrevious, sourcesFreshness } from './lists-lib.js';
+import { parseDomainList, parseUrlList, filterDomains, filterUrls, findUserHosts, checkGates, assembleRelease, downloadPrevious, sourcesFreshness } from './lists-lib.js';
 import { registrableDomain } from '../extension/engine/domain.js';
 import { allOfficialDomains } from '../extension/engine/brands/index.js';
 import { fingerprintAll, fingerprint, FingerprintSet, normalizeUrl, sha256Hex } from '../extension/engine/fingerprint.js';
@@ -15,20 +15,34 @@ const { values: args } = parseArgs({
 });
 if (!args.out) throw new Error('--out is required');
 
-const enabled = SOURCES.filter((s) => s.enabled);
 console.log('Downloading sources…');
-const texts = await Promise.all(enabled.map((s) => fetchText(s.url)));
-const top = await fetchTrancoTop(100_000);
-const popularRegs = [...new Set(top.map(registrableDomain).filter(Boolean))];
+const texts = await Promise.all(SOURCES.map((s) => fetchText(s.url)));
+const top = await fetchTrancoTop(1_000_000);
+const popularRegs = [...new Set(top.slice(0, 100_000).map(registrableDomain).filter(Boolean))];
 // A truncated ranking would shrink the popular-site safeguard and let list entries block real sites.
 if (popularRegs.length < 90_000) throw new Error(`Tranco returned only ${popularRegs.length} registrable domains`);
 const official = allOfficialDomains();
 
-const rawDomains = enabled.flatMap((s, i) => (s.kind === 'domains' ? parseDomainList(texts[i]) : []));
-const rawUrls = enabled.flatMap((s, i) => (s.kind === 'urls' ? parseUrlList(texts[i]) : []));
-const keptDomains = filterDomains([...new Set(rawDomains)], { popular: new Set(popularRegs), official });
-const keptUrls = filterUrls([...new Set(rawUrls)], { popular: new Set(popularRegs), official });
-console.log(`Domains: ${rawDomains.length} raw → ${keptDomains.length} kept. URLs: ${rawUrls.length} raw → ${keptUrls.length} kept.`);
+const popularSet = new Set(popularRegs);
+const top1M = new Set(top);
+const keptDomainSet = new Set();
+const keptUrlSet = new Set();
+const parsed = SOURCES.map((s, i) => (s.kind === 'domains' ? parseDomainList(texts[i]) : parseUrlList(texts[i])));
+const userHosts = findUserHosts(SOURCES.flatMap((s, i) => (s.kind === 'domains' ? parsed[i] : [])), { popular: popularSet });
+SOURCES.forEach((source, i) => {
+  // Only an analyst-verified source may block a whole site that ranks in the top 1M.
+  const filter = { popular: popularSet, official, known: source.verified ? new Set() : top1M, userHosts: source.verified ? 'any' : userHosts };
+  const raw = parsed[i];
+  // An outage page or a truncated file must not silently remove a source from the list.
+  if (raw.length < 1000) throw new Error(`${source.name}: only ${raw.length} entries`);
+  const kept = source.kind === 'domains' ? filterDomains(raw, filter) : filterUrls(raw, filter);
+  for (const entry of kept) (source.kind === 'domains' ? keptDomainSet : keptUrlSet).add(entry);
+  console.log(`${source.name}: ${raw.length} raw → ${kept.length} kept`);
+});
+const keptDomains = [...keptDomainSet];
+const keptUrls = [...keptUrlSet];
+const listedReal = keptDomains.filter((d) => top1M.has(d));
+console.log(`Domains: ${keptDomains.length}. URLs: ${keptUrls.length}. Top-1M sites on the list (analyst-verified): ${listedReal.length}: ${listedReal.join(' ')}`);
 
 const domains = await fingerprintAll(keptDomains);
 const urls = await fingerprintAll(keptUrls);
@@ -49,6 +63,7 @@ const failures = checkGates({
   probes,
   urlSet: new FingerprintSet(urls),
   urlProbes,
+  listedRealSites: listedReal.length,
 });
 if (failures.length) {
   console.error(`Publish gates failed, keeping the previous list:\n  ${failures.join('\n  ')}`);
@@ -57,11 +72,13 @@ if (failures.length) {
 
 const now = new Date();
 const encoder = new TextEncoder();
-const sources = await Promise.all(enabled.map(async ({ name, url, license }, i) =>
+const hashed = await Promise.all(SOURCES.map(async ({ name, url, license }, i) =>
   ({ name, url, license, sha256: await sha256Hex(encoder.encode(texts[i])) })));
-const { sourcesUpdated, stale } = sourcesFreshness({ now, sources, previous: previous?.manifest ?? null });
+const { sources, sourcesUpdated, stale, staleSources } = sourcesFreshness({ now, sources: hashed, previous: previous?.manifest ?? null });
+// One stale source: publish the others, and say so (check-sources.js then fails the workflow run).
+if (staleSources.length) console.warn(`Not updated for a week: ${staleSources.join(', ')}`);
 if (stale) {
-  console.error(`No source has changed since ${sourcesUpdated}: a source is stale, keeping the previous list.`);
+  console.error(`No source has changed since ${sourcesUpdated}: keeping the previous list.`);
   process.exit(1);
 }
 const { manifest, files } = await assembleRelease({ now, domains, urls, popular, previous, sources, sourcesUpdated });

@@ -45,7 +45,7 @@ async function proof(domain, official) {
 }
 
 const top = await fetchTrancoTop(1_000_000);
-const listed = new Set((await Promise.all(SOURCES.filter((s) => s.enabled && s.kind === 'domains').map((s) => fetchText(s.url)))).flatMap(parseDomainList));
+const listed = new Set((await Promise.all(SOURCES.filter((s) => s.kind === 'domains').map((s) => fetchText(s.url)))).flatMap(parseDomainList));
 
 const candidates = [];
 for (const [key, brand] of Object.entries(BRANDS)) {

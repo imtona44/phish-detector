@@ -1,18 +1,24 @@
-// Where the lists come from. Terms were checked on 2026-12-13 (see NOTICE).
-// OpenPhish (personal use only) and PhishTank (shared API key) are deliberately not used.
-// Phishing Army is disabled: several of its upstream sources forbid redistribution (see NOTICE).
+// Where the lists come from. Terms were checked on 2026-12-21 (see NOTICE).
+// verified: every entry was confirmed by an analyst before it was listed. Entries from the other
+// sources never block a whole site that is in the top 1M (see filterDomains).
+// Not used, because their terms forbid it: OpenPhish, PhishTank, Phishing Army (see NOTICE).
 export const SOURCES = [
   {
-    name: 'Phishing.Database (active domains)', kind: 'domains', license: 'MIT', enabled: true,
-    url: 'https://raw.githubusercontent.com/mitchellkrogza/Phishing.Database/master/phishing-domains-ACTIVE.txt',
+    name: 'CERT Polska warning list', kind: 'domains', license: 'https://cert.pl/lista-ostrzezen/ (any purpose)', verified: true,
+    url: 'https://hole.cert.pl/domains/v2/domains.txt',
   },
   {
-    name: 'Phishing.Database (active links)', kind: 'urls', license: 'MIT', enabled: true,
-    url: 'https://raw.githubusercontent.com/mitchellkrogza/Phishing.Database/master/phishing-links-ACTIVE.txt',
+    name: 'PhishDestroy destroylist (primary)', kind: 'domains', license: 'MIT', verified: false,
+    url: 'https://raw.githubusercontent.com/phishdestroy/destroylist/main/list.txt',
+  },
+  // phish.co.za is the project's live copy. The same files in its GitHub repo stopped updating in 2025.
+  {
+    name: 'Phishing.Database (active domains)', kind: 'domains', license: 'MIT', verified: false,
+    url: 'https://phish.co.za/latest/phishing-domains-ACTIVE.txt',
   },
   {
-    name: 'Phishing Army (extended)', kind: 'domains', license: 'https://phishing.army/license/', enabled: false,
-    url: 'https://phishing.army/download/phishing_army_blocklist_extended.txt',
+    name: 'Phishing.Database (active links)', kind: 'urls', license: 'MIT', verified: false,
+    url: 'https://phish.co.za/latest/phishing-links-ACTIVE.txt',
   },
 ];
 

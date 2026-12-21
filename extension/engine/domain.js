@@ -1,13 +1,14 @@
 // Registrable-domain parsing with the Public Suffix List (https://publicsuffix.org).
 // "Registrable domain" = public suffix + one label: www.roblox.com.et → roblox.com.et.
 import { ICANN, PRIVATE } from './psl-data.js';
+import { FREE_HOSTING } from './hosting.js';
 
 const exact = new Set();
 const wildcard = new Set(); // "*.ck" stored as "ck"
 const exception = new Set(); // "!www.ck" stored as "www.ck"
 const shared = new Set(); // private-section suffixes: anyone can register a name under them
 
-for (const [rules, isPrivate] of [[ICANN, false], [PRIVATE, true]]) {
+for (const [rules, isPrivate] of [[ICANN, false], [PRIVATE, true], [FREE_HOSTING, true]]) {
   for (const rule of rules) {
     if (rule.startsWith('!')) exception.add(rule.slice(1));
     else if (rule.startsWith('*.')) wildcard.add(rule.slice(2));

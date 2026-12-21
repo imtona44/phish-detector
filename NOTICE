@@ -1,9 +1,20 @@
 Phish Detector includes or uses data from the following projects.
 
-Phishing.Database — https://github.com/mitchellkrogza/Phishing.Database
-  MIT License. Active phishing domains and links, redistributed as fingerprints.
+CERT Polska warning list (Lista Ostrzeżeń) — https://cert.pl/lista-ostrzezen/
+  Published by CERT Polska / NASK-PIB. May be used by anyone for any purpose, including
+  commercially, without any guarantee; naming the source is not required (terms read 2026-12-21).
+  This project is not affiliated with, endorsed or supported by NASK-PIB or CERT Polska.
 
-Phishing Army — https://phishing.army/ — NOT USED (disabled in build/sources.js)
+PhishDestroy destroylist — https://github.com/phishdestroy/destroylist
+  MIT License, Copyright (c) 2019 PhishDestroy. Primary (curated) domain list only; the
+  aggregated community feeds are not used, because their upstream terms differ.
+
+Phishing.Database — https://github.com/Phishing-Database/Phishing.Database
+  MIT License. Active phishing domains and links, from the project's live copy at phish.co.za.
+
+All lists are redistributed only as 8-byte fingerprints.
+
+Phishing Army — https://phishing.army/ — NOT USED
   "Phishing Army does not impose an additional restriction on access to or use of
   its generated feeds" (https://phishing.army/license/), but its license page says this
   does not extend to rights held by the upstream providers, who may restrict

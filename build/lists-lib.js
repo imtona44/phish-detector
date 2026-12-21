@@ -44,22 +44,43 @@ function protectedHost(host, popular, officialSet) {
 
 // Domain entries for popular or official sites are dropped (they'd block a whole real site).
 // Full-URL entries are kept elsewhere, so one listed page on a popular host still blocks.
-export function filterDomains(domains, { popular, official }) {
+// known: domains that may not be blocked as a whole either (the top 1M, for unverified sources).
+// userHosts: popular domains whose subdomains belong to their customers (see findUserHosts):
+// a reported customer page there is kept, the host itself is not. 'any' trusts the source on that.
+export function filterDomains(domains, { popular, official, known = new Set(), userHosts = new Set() }) {
   const officialSet = new Set(official);
-  return domains.filter((d) => !protectedHost(d, popular, officialSet));
+  return domains.filter((d) => {
+    if (known.has(d)) return false;
+    if (!protectedHost(d, popular, officialSet)) return true;
+    const reg = registrableDomain(d);
+    if (!reg || d === reg || hostLevels(d).some((level) => officialSet.has(level))) return false;
+    return userHosts === 'any' || userHosts.has(reg);
+  });
+}
+
+// Popular domains with many different reported subdomains (squarespace.com, readme.io) are hosts whose
+// subdomains belong to customers. One or two reports (academy.example.com) are more likely mistakes.
+export function findUserHosts(domains, { popular, min = 20 }) {
+  const count = new Map();
+  for (const d of new Set(domains)) {
+    const reg = registrableDomain(d);
+    if (reg && reg !== d && popular.has(reg)) count.set(reg, (count.get(reg) ?? 0) + 1);
+  }
+  return new Set([...count].filter(([, n]) => n >= min).map(([reg]) => reg));
 }
 
 // A URL entry without a path or query (amazon.com) is a homepage: on a popular or official
 // site it would block the real site, so it is dropped. Entries with a real path are kept.
-export function filterUrls(urls, { popular, official }) {
+export function filterUrls(urls, { popular, official, known = new Set() }) {
   const officialSet = new Set(official);
   return urls.filter((u) => {
     if (u.includes('/') || u.includes('?')) return true;
-    return !protectedHost(u.replace(/:\d+$/, ''), popular, officialSet);
+    const host = u.replace(/:\d+$/, '');
+    return !known.has(host) && !protectedHost(host, popular, officialSet);
   });
 }
 
-export function checkGates({ previous, counts, domainSet, probes, urlSet, urlProbes = [] }) {
+export function checkGates({ previous, counts, domainSet, probes, urlSet, urlProbes = [], listedRealSites = 0, maxListedRealSites = 500 }) {
   const failures = [];
   if (previous) {
     for (const key of ['domains', 'urls']) {
@@ -72,16 +93,24 @@ export function checkGates({ previous, counts, domainSet, probes, urlSet, urlPro
   }
   for (const { domain, fp } of probes) if (domainSet.has(fp)) failures.push(`${domain} would be blocked`);
   for (const { url, fp } of urlProbes) if (urlSet.has(fp)) failures.push(`${url} would be blocked (URL list)`);
+  if (listedRealSites > maxListedRealSites) failures.push(`${listedRealSites} top-1M sites would be blocked (limit ${maxListedRealSites})`);
   return failures;
 }
 
-// sourcesUpdated = when any source's content last changed (by SHA-256), carried forward from the
-// previous manifest while nothing changes. A source that keeps serving the same text is stale.
+// Each source's `updated` = when its content last changed (by SHA-256), carried forward from the
+// previous manifest while it doesn't. A source that keeps serving the same text for a week is stale
+// (this happened: a GitHub copy of Phishing.Database sat frozen for a year while looking fine).
+// sourcesUpdated = the newest of them. stale = no source changed: there is nothing worth publishing.
 export function sourcesFreshness({ now, sources, previous }) {
-  const before = new Map((previous?.sources ?? []).map((src) => [src.url, src.sha256]));
-  const unchanged = previous && sources.every((src) => src.sha256 && before.get(src.url) === src.sha256);
-  const sourcesUpdated = unchanged ? previous.sourcesUpdated ?? previous.created : now.toISOString();
-  return { sourcesUpdated, stale: now - Date.parse(sourcesUpdated) > STALE_AFTER_MS };
+  const before = new Map((previous?.sources ?? []).map((src) => [src.url, src]));
+  const dated = sources.map((src) => {
+    const old = before.get(src.url);
+    const unchanged = old && src.sha256 && old.sha256 === src.sha256;
+    return { ...src, updated: unchanged ? old.updated ?? previous.sourcesUpdated ?? previous.created : now.toISOString() };
+  });
+  const sourcesUpdated = dated.map((src) => src.updated).sort().at(-1);
+  const old = (iso) => now - Date.parse(iso) > STALE_AFTER_MS;
+  return { sources: dated, sourcesUpdated, stale: old(sourcesUpdated), staleSources: dated.filter((src) => old(src.updated)).map((src) => src.name) };
 }
 
 export const fileId = (date) => date.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');

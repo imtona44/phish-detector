@@ -10,7 +10,7 @@
   "detailsAddress": { "message": "Address" },
   "detailsCheck": { "message": "Checks that fired" },
   "detailsCredit": { "message": "Phishing lists" },
-  "creditText": { "message": "Phishing.Database (MIT)" },
+  "creditText": { "message": "CERT Polska warning list, PhishDestroy (MIT), Phishing.Database (MIT)" },
   "understandRisk": { "message": "I understand the risk" },
   "ackLabel": { "message": "I understand this site may steal my passwords or money" },
   "proceed": { "message": "Proceed anyway" },
