@@ -108,6 +108,12 @@ password field is used (20,222 links, address only).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).
 
+## Support
+
+Phish Detector is free. If it saved you from a bad link, you can buy me a coffee.
+
+<a href="https://www.buymeacoffee.com/imtona"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
