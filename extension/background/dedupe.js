@@ -13,5 +13,8 @@ export function createDedupe({ ttlMs = 3000, now = () => Date.now() } = {}) {
     forget(tabId) {
       claims.delete(tabId);
     },
+    reset() {
+      claims.clear();
+    },
   };
 }

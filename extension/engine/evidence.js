@@ -88,7 +88,9 @@ export function urlEvidence(href, { popular }) {
   const subdomainWords = [...subLabels, ...(shared ? [label] : [])].flatMap((l) => l.split('-'));
 
   // Real government sites sit under a government suffix (gov.ph), which is never part of these words.
-  if ([...nameWords, ...subdomainWords].includes('gov')) add('fake-gov', 'risk', { domain: reg });
+  // Many countries use gov.xx itself as a site (gov.am, gov.je, gov.mb.ca), and registries reserve it.
+  const realGov = name === 'gov' && /(^|\.)[a-z]{2}$/.test(suffix);
+  if ([...(realGov ? [] : nameWords), ...subdomainWords].includes('gov')) add('fake-gov', 'risk', { domain: reg });
 
   if (popular || officialBrand(host)) return evidence;
 

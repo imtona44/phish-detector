@@ -2,12 +2,14 @@
 // No import/export, so the same file also loads in Node tests.
 (() => {
   const AUTOCOMPLETE = /\b(cc-number|cc-csc|one-time-code)\b/;
-  const WORDS = new Set(['cvv', 'cvc', 'csc', 'otp', 'mpin', 'pin', 'passcode', 'cardnumber', 'ccnumber', 'cardno', 'password', 'passwd', 'pwd', 'pass']);
-  const PHRASES = /card.?number|cc.?number|card.?no|security.?code|one.?time.?(code|pass|password|pin)|verification.?code/;
+  const WORDS = new Set(['cvv', 'cvc', 'csc', 'otp', 'mpin', 'pin', 'passcode', 'cardnumber', 'ccnumber', 'cardno', 'password', 'passwd', 'pwd']);
+  const PHRASES = /card.?number|cc.?number|card.?no\b|security.?code|one.?time.?(code|pass|password|pin)|verification.?code/;
 
   globalThis.isSensitiveField = function isSensitiveField(el) {
     if (el.type === 'password') return true;
     if (AUTOCOMPLETE.test((el.getAttribute('autocomplete') || '').toLowerCase())) return true;
+    // "pass" alone is a field name for passwords, but in a label it can be a bus or boarding pass.
+    if ([el.name, el.id].some((n) => (n || '').toLowerCase().split(/[^a-z0-9]+/).includes('pass'))) return true;
     const labels = [...(el.labels || [])].map((l) => l.textContent);
     const raw = [el.name, el.id, el.placeholder, el.getAttribute('aria-label'), ...labels].filter(Boolean).join(' ');
     // Check the unsplit form (keeps compounds like ccnumber, cardno) and the camelCase-split form

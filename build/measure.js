@@ -27,6 +27,9 @@ const blocked = (domains, moment) => domains
   .filter(({ verdict }) => verdict.action === 'block');
 const topBlocks = blocked(top.slice(0, 100_000), 1);
 const tail = top.slice(100_000);
+// Amazon's DNS name servers (awsdns-us-gov-01.com) rank by DNS traffic but have no pages: nobody can
+// type a password there, so the field measurement leaves them out.
+const pages = tail.filter((d) => !d.startsWith('awsdns-'));
 const tailBlocks = blocked(tail, 1);
 const rate = tailBlocks.length / tail.length;
 
@@ -36,9 +39,9 @@ for (const { d, verdict } of tailBlocks) {
   console.log(`  ${d}  ${verdict.evidence.map((e) => `${e.code}:${e.params.brand ?? ''}`).join(' ')}`);
 }
 
-const fieldBlocks = blocked(tail, 2);
-const fieldRate = fieldBlocks.length / tail.length;
-console.log(`Ranks 100k–1M, at a sensitive field (URL signals only): ${fieldBlocks.length} of ${tail.length} blocked (${pct(fieldBlocks.length, tail.length)}, limit ${MAX_FIELD_FALSE_BLOCK_RATE * 100}%)`);
+const fieldBlocks = blocked(pages, 2);
+const fieldRate = fieldBlocks.length / pages.length;
+console.log(`Ranks 100k–1M, at a sensitive field (URL signals only): ${fieldBlocks.length} of ${pages.length} blocked (${pct(fieldBlocks.length, pages.length)}, limit ${MAX_FIELD_FALSE_BLOCK_RATE * 100}%)`);
 const byCode = new Map();
 for (const { d, verdict } of fieldBlocks) {
   for (const code of new Set(verdict.evidence.map((e) => e.code))) byCode.set(code, [...(byCode.get(code) ?? []), d]);

@@ -116,6 +116,7 @@ async function handle(msg, sender) {
     case 'revoke':
       if (!fromExtensionPage || !isWeb(msg.url)) return { error: 'not allowed' };
       await allowlist.revoke(msg.url);
+      dedupe.reset(); // the popup reloads the tab right away: that load must be checked
       return { ok: true };
     case 'status': {
       if (!fromExtensionPage) return { error: 'not allowed' };

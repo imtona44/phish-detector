@@ -26,7 +26,7 @@ export default {
   telegram: { name: 'Telegram', caseSensitiveName: true, typos: false, domains: ['telegram.org', 't.me', 'telegram.me', 'telegra.ph'] },
 
   // Shopping, streaming, gaming
-  amazon: { name: 'Amazon', countrySites: true, domains: ['amazon.com', 'amazon.co.uk', 'amazon.de', 'amazon.fr', 'amazon.it', 'amazon.es', 'amazon.ca', 'amazon.co.jp', 'amazon.in', 'amazon.com.au', 'amazon.com.br'] },
+  amazon: { name: 'Amazon', countrySites: true, domains: ['amazon.com', 'amazon.co.uk', 'amazon.de', 'amazon.fr', 'amazon.it', 'amazon.es', 'amazon.ca', 'amazon.co.jp', 'amazon.in', 'amazon.com.au', 'amazon.com.br', 'amazon.com.mx', 'amazon.com.tr', 'amazon.com.be', 'amazon.nl', 'amazon.pl', 'amazon.se', 'amazon.ie', 'amazon.ae', 'amazon.sa', 'amazon.eg', 'amazon.sg', 'amazon.co.za'] },
   ebay: { name: 'eBay', countrySites: true, domains: ['ebay.com', 'ebay.co.uk', 'ebay.de'] },
   walmart: { name: 'Walmart', countrySites: true, domains: ['walmart.com', 'wal-mart.com'] },
   netflix: { name: 'Netflix', domains: ['netflix.com', 'netflix.net'] },

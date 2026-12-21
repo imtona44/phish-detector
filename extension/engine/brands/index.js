@@ -2,8 +2,14 @@
 import global from './global.js';
 import sa from './sa.js';
 import ph from './ph.js';
+import verifiedSites from './verified-sites.js';
 
-export const BRANDS = Object.freeze({ ...global, ...sa, ...ph });
+// The hand-written lists alone; build/update-country-sites.js starts from these.
+export const CURATED_BRANDS = Object.freeze({ ...global, ...sa, ...ph });
+
+// Plus the brands' other endings whose ownership was proven (airbnb.ch, hsbc.com.hk).
+export const BRANDS = Object.freeze(Object.fromEntries(Object.entries(CURATED_BRANDS).map(([key, brand]) =>
+  [key, { ...brand, domains: [...new Set([...brand.domains, ...(verifiedSites[key] ?? [])])] }])));
 
 export function officialBrand(host) {
   host = host.toLowerCase();

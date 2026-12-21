@@ -38,3 +38,12 @@ test('forget makes the same tab+url claimable again immediately', () => {
   d.forget(1);
   assert.equal(d.claim(1, 'https://a.example/'), true);
 });
+
+test('reset() makes every tab checkable again (after an allowed site is revoked)', () => {
+  const dedupe = createDedupe({ now: () => 0 });
+  dedupe.claim(1, 'https://a.test/');
+  dedupe.claim(2, 'https://b.test/');
+  dedupe.reset();
+  assert.equal(dedupe.claim(1, 'https://a.test/'), true);
+  assert.equal(dedupe.claim(2, 'https://b.test/'), true);
+});

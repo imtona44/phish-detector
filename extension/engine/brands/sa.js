@@ -6,7 +6,7 @@ export default {
   absher: { name: 'Absher', aliases: ['أبشر'], domains: ['absher.sa', 'moi.gov.sa'] },
   gosi: { name: 'GOSI', domains: ['gosi.gov.sa'] },
   zatca: { name: 'ZATCA', domains: ['zatca.gov.sa'] },
-  qiwa: { name: 'Qiwa', aliases: ['قوى'], domains: ['qiwa.sa'] },
+  qiwa: { name: 'Qiwa', domains: ['qiwa.sa'] },
   najiz: { name: 'Najiz', aliases: ['ناجز'], domains: ['najiz.sa'] },
 
   // Banks and payments

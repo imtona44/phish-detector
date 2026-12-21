@@ -36,7 +36,7 @@ test('lookalikes are hard evidence', () => {
 test('exact brand name on an unofficial domain', () => {
   const roblox = only('https://www.roblox.com.et/users/1/profile', 'brand-unofficial-domain', 'hard');
   assert.deepEqual(roblox.params, { domain: 'roblox.com.et', brand: 'Roblox', official: 'roblox.com' });
-  only('https://amazon.nl/', 'brand-unofficial-domain', 'risk'); // Amazon has country sites
+  only('https://amazon.xyz/', 'brand-unofficial-domain', 'risk'); // Amazon has country sites
   only('https://bdo.com/', 'brand-unofficial-domain', 'risk'); // short key other companies share
 });
 
@@ -48,8 +48,8 @@ test('brands with typos:false ignore one-letter typos but keep homoglyphs', () =
 });
 
 test('brands with country sites only get risk for an unlisted TLD', () => {
-  only('https://airbnb.ch/', 'brand-unofficial-domain', 'risk');
-  only('https://airbnb.com.tr/', 'brand-unofficial-domain', 'risk');
+  only('https://airbnb.xyz/', 'brand-unofficial-domain', 'risk');
+  only('https://airbnb.top/', 'brand-unofficial-domain', 'risk');
 });
 
 test('precise official domains, unrelated same-name sites and generic words', () => {
@@ -101,4 +101,16 @@ test('popular sites skip brand rules', () => {
 test('a trailing dot in the hostname changes nothing', () => {
   assert.deepEqual(ev('https://www.paypal.com./'), []);
   only('https://paypa1.com./', 'lookalike', 'hard');
+});
+
+test('a country\'s own gov.xx site is real; gov anywhere else is still a costume', () => {
+  for (const host of ['gov.am', 'www.gov.je', 'gov.mb.ca', 'www.gov.bg']) assert.deepEqual(ev(`https://${host}/`), [], host);
+  for (const host of ['gov.com', 'gov-ph.online', 'absher-gov.com', 'www.gov.sa.login-check.xyz']) {
+    assert.ok(ev(`https://${host}/`).some((e) => e.code === 'fake-gov'), host);
+  }
+});
+
+test('brand sites with proven ownership are official; unproven endings are not', () => {
+  for (const host of ['www.airbnb.ch', 'www.hsbc.com.hk', 'www.google.com.sa', 'www.amazon.sa']) assert.deepEqual(ev(`https://${host}/`), [], host);
+  for (const host of ['www.roblox.com.et', 'roblox.com.bz', 'roblox.ly', 'paypal.xyz']) only(`https://${host}/`, 'brand-unofficial-domain', 'hard');
 });

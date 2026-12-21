@@ -9,6 +9,7 @@
     "update:psl": "node build/update-psl.js",
     "update:popular": "node build/update-popular.js",
     "build:lists": "node build/build-lists.js",
+    "update:sites": "node build/update-country-sites.js",
     "check:brands": "node build/check-brands.js",
     "measure": "node build/measure.js"
   },

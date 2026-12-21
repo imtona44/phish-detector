@@ -47,3 +47,9 @@ test('ordinary fields', () => {
     assert.equal(globalThis.isSensitiveField(f), false, JSON.stringify(f));
   }
 });
+
+test('"pass" counts as a field name, not as a word in a label', () => {
+  assert.equal(globalThis.isSensitiveField(field({ name: 'pass' })), true);
+  assert.equal(globalThis.isSensitiveField(field({ label: 'Bus pass' })), false);
+  assert.equal(globalThis.isSensitiveField(field({ placeholder: 'Card note' })), false);
+});
