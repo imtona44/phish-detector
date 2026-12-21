@@ -8,6 +8,10 @@ on:
         description: 'First publish only: accept that no previous list exists yet'
         type: boolean
         default: false
+      accept_size_change:
+        description: 'Publish even if the list size changed a lot (check why first)'
+        type: boolean
+        default: false
 permissions:
   contents: write
   pages: write
@@ -29,7 +33,7 @@ jobs:
       - run: npm ci
       # Fails (and publishes nothing) if a source is down or a gate trips: the old list stays live.
       - name: Build lists
-        run: node build/build-lists.js --out site/lists --previous "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/lists/" ${{ inputs.first_publish && '--allow-first-publish' || '' }}
+        run: node build/build-lists.js --out site/lists --previous "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/lists/" ${{ inputs.first_publish && '--allow-first-publish' || '' }} ${{ inputs.accept_size_change && '--accept-size-change' || '' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

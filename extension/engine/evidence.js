@@ -40,6 +40,7 @@ const CONFUSABLES = {
   ı: 'i', ɑ: 'a', ł: 'l', ø: 'o', đ: 'd', ħ: 'h',
 };
 const LOOKALIKE_SCRIPTS = ['Latin', 'Cyrillic', 'Greek', 'Armenian', 'Cherokee'].map((s) => new RegExp(`\\p{Script=${s}}`, 'u'));
+const NOT_LATIN = /[\p{Script=Cyrillic}\p{Script=Greek}\p{Script=Armenian}\p{Script=Cherokee}]/u;
 let allBrandWords = null;
 
 // How a label reads to a person once look-alike letters are taken as Latin: аррӏе → apple.
@@ -48,8 +49,8 @@ export function latinSkeleton(text) {
   return normalizeHomoglyphs([...plain].map((c) => CONFUSABLES[c] ?? c).join(''));
 }
 
-// An internationalized label is suspicious if it mixes Latin with a look-alike script, or reads as
-// a brand name. A plain Arabic, Thai or Chinese name is not.
+// An internationalized label is suspicious if one of its words mixes Latin with a look-alike script,
+// or reads as a brand name. A plain Arabic, Thai or Chinese name is not, nor is it-компания.
 function deceptiveIdnLabel(label) {
   let decoded;
   try {
@@ -57,12 +58,19 @@ function deceptiveIdnLabel(label) {
   } catch {
     return true; // not valid punycode: nothing legitimate looks like this
   }
-  if (LOOKALIKE_SCRIPTS.filter((re) => re.test(decoded)).length > 1) return true;
+  if (decoded.split('-').some((word) => LOOKALIKE_SCRIPTS.filter((re) => re.test(word)).length > 1)) return true;
   allBrandWords ??= Object.entries(BRANDS).flatMap(([key, brand]) => brandWords(key, brand));
   const skeleton = latinSkeleton(decoded);
   const parts = skeleton.split('-');
-  return allBrandWords.some((w) => parts.includes(w) || (w.length >= 5 && skeleton.includes(w)));
+  // Inside a longer word it only counts when it is spelled with foreign letters (applebaum-küche is fine).
+  return allBrandWords.some((w) => parts.includes(w) || (w.length >= 5 && NOT_LATIN.test(decoded) && skeleton.includes(w)));
 }
+
+// Governments whose site is gov.xx itself, where the registry doesn't treat gov.xx as a suffix.
+// A fixed list, because on many open endings (gov.cc, gov.ws) anyone could register it.
+const REAL_GOV = new Set(`gov.ab.ca gov.bc.ca gov.mb.ca gov.nb.ca gov.nl.ca gov.ns.ca gov.nt.ca gov.nu.ca gov.on.ca
+  gov.pe.ca gov.sk.ca gov.yk.ca gov.am gov.bg gov.bi gov.cv gov.cz gov.gg gov.hu gov.ie gov.im gov.je gov.krd gov.ky
+  gov.si gov.sk gov.sr gov.st gov.tc gov.vg gov.vu gov.scot gov.wales gov.uk`.split(/\s+/));
 
 export function urlEvidence(href, { popular }) {
   const host = normalizeHost(new URL(href).hostname);
@@ -88,22 +96,22 @@ export function urlEvidence(href, { popular }) {
   const subdomainWords = [...subLabels, ...(shared ? [label] : [])].flatMap((l) => l.split('-'));
 
   // Real government sites sit under a government suffix (gov.ph), which is never part of these words.
-  // Many countries use gov.xx itself as a site (gov.am, gov.je, gov.mb.ca), and registries reserve it.
-  const realGov = name === 'gov' && /(^|\.)[a-z]{2}$/.test(suffix);
-  if ([...(realGov ? [] : nameWords), ...subdomainWords].includes('gov')) add('fake-gov', 'risk', { domain: reg });
+  if (!REAL_GOV.has(reg) && [...nameWords, ...subdomainWords].includes('gov')) add('fake-gov', 'risk', { domain: reg });
 
   if (popular || officialBrand(host)) return evidence;
+  // Only governments, the military and schools can register here: visa.gov.bd is about visas, not Visa.
+  if (/(^|\.)(gov|gob|gouv|govt|gub|go|mil|edu|ac)(\.[a-z]{2})?$/.test(suffix) || REAL_GOV.has(reg)) return evidence;
 
   for (const [key, brand] of Object.entries(BRANDS)) {
     if (brand.unrelated?.includes(reg)) continue; // a different company with the same name
-    const found = brandEvidence(key, brand, { reg, name, nameWords, subdomainWords });
+    const found = brandEvidence(key, brand, { host, shared, reg, name, nameWords, subdomainWords });
     if (found) evidence.push(found);
   }
   return evidence;
 }
 
 // The strongest finding for one brand, or null.
-function brandEvidence(key, brand, { reg, name, nameWords, subdomainWords }) {
+function brandEvidence(key, brand, { host, shared, reg, name, nameWords, subdomainWords }) {
   const words = brandWords(key, brand);
   const params = { domain: reg, brand: brand.name, official: brand.domains[0] };
 
@@ -117,7 +125,16 @@ function brandEvidence(key, brand, { reg, name, nameWords, subdomainWords }) {
     if (word) return { code: 'lookalike', kind: 'hard', params: { ...params, word } };
   }
   if (nameWords.some((w) => words.includes(w))) return { code: 'brand-with-words', kind: 'risk', params };
-  if (subdomainWords.some((w) => words.includes(w))) return { code: 'brand-in-subdomain', kind: 'hard', params };
+  // paypal.com.secure-login.xyz copies a whole official address, which no honest site does.
+  const sub = `.${host.slice(0, -reg.length)}`;
+  if (brand.domains.some((d) => d.length >= 6 && sub.includes(`.${d}.`))) return { code: 'brand-in-subdomain', kind: 'hard', params };
+  if (subdomainWords.some((w) => words.includes(w))) {
+    // On free hosting anyone can take the name. On someone's own domain, booking.my-hotel.com,
+    // visa.my-embassy.org and github.my-company.com are ordinary; paypal.my-shop.xyz is not.
+    if (shared) return { code: 'brand-in-subdomain', kind: 'hard', params };
+    const ordinary = brand.caseSensitiveName || brand.companyTool || key.length < 5;
+    return ordinary ? null : { code: 'brand-in-subdomain', kind: 'risk', params };
+  }
   return null;
 }
 
@@ -129,9 +146,17 @@ export function containsWord(text, word, caseSensitive = false) {
   return new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(word)}(?![\\p{L}\\p{N}])`, caseSensitive ? 'u' : 'iu').test(text);
 }
 
-// "Sign in with Google" is a single sign-on button, not a claim to be Google.
-const withoutSso = (text, name) =>
-  text.replace(new RegExp(`(?:sign\\s?in|log\\s?in|continue)\\s+with\\s+${escapeRegExp(name)}(?![\\p{L}\\p{N}])`, 'giu'), ' ');
+// Naming a company isn't claiming to be it: "Sign in with Google or Facebook", "Pay with PayPal",
+// "We accept Visa", "Follow us on Facebook", "Shipping by DHL". Everything after such a phrase, up
+// to the end of that part of the title, is ignored.
+const MENTION = new RegExp([
+  '(?:sign|log)[ -]?(?:in|on|up)\\s+(?:with|via|using|through)', 'log[ -]?in\\s+(?:with|via|using|through)',
+  '(?:register|continue|connect|join|pay|paying|checkout|check out|buy|donate|book|order|import|export|share|chat|integrate)\\s+(?:with|via|using|through|by|on|from|to)',
+  '(?:follow|find|like|contact|message|join)\\s+us\\s+(?:on|via|at)', 'we\\s+accept', 'accepts?', 'powered\\s+by', 'available\\s+on',
+  '(?:shipping|shipped|delivery|delivered|payments?|hosted|secured|integration|plugin|alternatives?|guide|tutorial|reviews?)\\s+(?:with|via|by|for|to|of|on)',
+  'vs\\.?', 'versus',
+].map((p) => `(?:^|[^\\p{L}])(?:${p})\\s+[^|\\n·•–—]*`).join('|'), 'giu');
+const withoutMentions = (text) => text.replace(MENTION, ' ');
 
 // Payment and sign-in providers that small sites legitimately post forms to. Their subdomains count too.
 export const FORM_PROVIDERS = [
@@ -160,9 +185,9 @@ export function pageEvidence(facts, href, { isPopularTarget = () => false } = {}
   const pageBrand = officialBrand(host);
   const evidence = [];
 
-  const text = [facts.title, ...facts.headings].join('\n');
+  const text = withoutMentions([facts.title, ...facts.headings].join('\n'));
   const hit = Object.entries(BRANDS).find(([key, b]) =>
-    key !== pageBrand && [b.name, ...(b.aliases ?? [])].some((n) => containsWord(withoutSso(text, n), n, b.caseSensitiveName)));
+    key !== pageBrand && [b.name, ...(b.aliases ?? [])].some((n) => containsWord(text, n, b.caseSensitiveName)));
   if (hit) {
     evidence.push({ code: 'brand-in-page', kind: 'risk', params: { domain: reg, brand: hit[1].name, official: hit[1].domains[0] } });
   }

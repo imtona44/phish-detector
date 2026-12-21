@@ -1,5 +1,5 @@
 // Builds the published phishing lists. Run by .github/workflows/lists.yml every 3 hours.
-// Usage: node build/build-lists.js --out site/lists [--previous https://…/lists/] [--allow-first-publish] [--save site/sources]
+// Usage: node build/build-lists.js --out site/lists [--previous https://…/lists/] [--allow-first-publish] [--save site/sources] [--accept-size-change]
 // An unreachable source doesn't stop the others: its published entries are kept until it is back.
 // Exits non-zero, writing nothing, if every source fails or a publish gate trips.
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -12,7 +12,7 @@ import { allOfficialDomains } from '../extension/engine/brands/index.js';
 import { fingerprintAll, fingerprint, FingerprintSet, normalizeUrl, sha256Hex } from '../extension/engine/fingerprint.js';
 
 const { values: args } = parseArgs({
-  options: { out: { type: 'string' }, previous: { type: 'string' }, 'allow-first-publish': { type: 'boolean' }, save: { type: 'string' } },
+  options: { out: { type: 'string' }, previous: { type: 'string' }, 'allow-first-publish': { type: 'boolean' }, save: { type: 'string' }, 'accept-size-change': { type: 'boolean' } },
 });
 if (!args.out) throw new Error('--out is required');
 
@@ -90,6 +90,7 @@ const failures = checkGates({
   probes,
   urlSet: new FingerprintSet(urls),
   urlProbes,
+  acceptSizeChange: args['accept-size-change'],
   listedRealSites: listedReal.length,
 });
 if (failures.length) {

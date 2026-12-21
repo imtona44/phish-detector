@@ -28,6 +28,7 @@ test('sensitive fields', () => {
     field({ id: 'user_passwd' }),
     field({ name: 'pwd' }),
     field({ name: 'login[pass]' }),
+    field({ name: 'userPass' }),
     field({ name: 'cc_number' }),
     field({ placeholder: 'Card no.' }),
     { ...field(), labels: [{ textContent: 'Your details' }, { textContent: 'Card number' }] },

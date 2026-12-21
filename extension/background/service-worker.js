@@ -3,6 +3,7 @@ import * as lists from './lists.js';
 import * as allowlist from './allowlist.js';
 import { createDedupe } from './dedupe.js';
 import { createNavigationCheck, isWeb } from './navigation.js';
+import { createEnforcer } from './enforce.js';
 
 const BLOCK_PAGE = chrome.runtime.getURL('ui/block.html');
 const EXTENSION_ORIGIN = chrome.runtime.getURL('');
@@ -32,9 +33,26 @@ globalThis.updateListsNow = updateLists; // used by the end-to-end tests
 const dedupe = createDedupe();
 chrome.tabs.onRemoved.addListener((tabId) => dedupe.forget(tabId));
 
+const enforce = createEnforcer({
+  isBlockPage: (url) => url.startsWith(BLOCK_PAGE),
+  open: (tabId, url) => chrome.tabs.update(tabId, { url }),
+  // The document in the tab, not tab.url: that can already show a navigation that hasn't happened.
+  committedUrl: async (tabId) => {
+    const frame = await chrome.webNavigation.getFrame({ tabId, frameId: 0 }).catch(() => null);
+    if (frame) return frame.url;
+    return (await chrome.tabs.get(tabId).then(() => true, () => false)) ? '' : null;
+  },
+  replaceTab: async (tabId, url) => {
+    const old = await chrome.tabs.get(tabId).catch(() => null);
+    if (!old) return;
+    await chrome.tabs.create({ url, active: old.active, index: old.index + 1, windowId: old.windowId });
+    await chrome.tabs.remove(tabId);
+  },
+});
+
 function showBlockPage(tabId, url, verdict, moment) {
   const params = new URLSearchParams({ url, moment: String(moment), ev: JSON.stringify(verdict.evidence) });
-  return chrome.tabs.update(tabId, { url: `${BLOCK_PAGE}?${params}` });
+  return enforce(tabId, `${BLOCK_PAGE}?${params}`);
 }
 
 // ---- Moment 1: before a page loads. Also run on the committed and updated URL, because
@@ -45,10 +63,6 @@ const checkNavigation = createNavigationCheck({
   isAllowed: (url) => allowlist.isAllowed(url),
   evaluate: (url) => evaluate({ href: url, moment: 1, lists }),
   showBlockPage,
-  currentUrl: async (tabId) => {
-    const tab = await chrome.tabs.get(tabId);
-    return tab.pendingUrl || tab.url;
-  },
 });
 
 const guarded = (fn) => async (...args) => {
@@ -69,7 +83,7 @@ chrome.webNavigation.onCommitted.addListener(guarded(async ({ tabId, frameId, ur
   if (frameId !== 0 || documentLifecycle === 'prerender') return;
   // The block page is open: the next visit must always be re-checked.
   if (url.startsWith(BLOCK_PAGE)) dedupe.forget(tabId);
-  await checkNavigation(tabId, url, { verifyTab: true });
+  await checkNavigation(tabId, url);
   const allowed = isWeb(url) && (await allowlist.isAllowed(url));
   await chrome.action.setBadgeText({ tabId, text: allowed ? '!' : '' });
   if (allowed) await chrome.action.setBadgeBackgroundColor({ tabId, color: '#d93025' });
@@ -77,7 +91,7 @@ chrome.webNavigation.onCommitted.addListener(guarded(async ({ tabId, frameId, ur
 
 // Covers prerender activation and any URL change after commit.
 chrome.tabs.onUpdated.addListener(guarded(async (tabId, changeInfo) => {
-  if (changeInfo.url) await checkNavigation(tabId, changeInfo.url, { verifyTab: true });
+  if (changeInfo.url) await checkNavigation(tabId, changeInfo.url);
 }));
 
 // ---- Messages: moment 2 from content scripts; allow/revoke/status from extension pages ----
@@ -106,7 +120,8 @@ async function handle(msg, sender) {
       const url = sender.url ?? msg.url; // sender.url is supplied by the browser, msg.url by the page
       if (tabId == null || !isWeb(url) || (await allowlist.isAllowed(url))) return { action: 'allow' };
       const verdict = await evaluate({ href: url, facts: msg.facts, moment: 2, lists });
-      if (verdict.action === 'block') await showBlockPage(tabId, url, verdict, 2);
+      // Not awaited: the answer goes back to a page that is about to be replaced.
+      if (verdict.action === 'block') showBlockPage(tabId, url, verdict, 2).catch((e) => console.error('Blocking failed', e));
       return { action: verdict.action };
     }
     case 'allow':

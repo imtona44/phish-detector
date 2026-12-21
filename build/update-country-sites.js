@@ -5,8 +5,8 @@
 // redirecting to the real brand (scams do that to look harmless). So a candidate counts only with
 // proof that its owner also controls the brand's official domain, or is a brand-protection client:
 //   cert  its TLS certificate is valid and also covers one of the brand's official domains
-//   ns    its name servers are the brand's own (ns1.google.com)
-//   reg   its name servers belong to a corporate brand-protection registrar
+//   ns    its name servers are the brand's own (ns1.google.com), and they confirm hosting it
+//   reg   the same for a corporate brand-protection registrar's name servers
 // Candidates on the phishing lists are never accepted. Only a DNS lookup and a TLS handshake are made.
 import { promises as dns } from 'node:dns';
 import tls from 'node:tls';
@@ -34,10 +34,23 @@ function certNames(host) {
   });
 }
 
+// A domain's owner can write any name into its own NS records, so "NS ns1.google.com" alone proves
+// nothing. Ask that name server directly: it only answers with authority for zones it really hosts.
+async function hostedBy(server, domain) {
+  try {
+    const resolver = new dns.Resolver({ timeout: 4000, tries: 2 });
+    resolver.setServers(await dns.resolve4(server));
+    await resolver.resolveSoa(domain);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function proof(domain, official) {
   const ns = await dns.resolveNs(domain).then((l) => l.map((h) => h.toLowerCase()), () => []);
-  if (ns.length && ns.every((h) => under(h, official))) return 'ns';
-  if (ns.length && ns.every((h) => under(h, BRAND_REGISTRARS))) return 'reg';
+  const how = !ns.length ? null : ns.every((h) => under(h, official)) ? 'ns' : ns.every((h) => under(h, BRAND_REGISTRARS)) ? 'reg' : null;
+  if (how && (await Promise.all(ns.map((h) => hostedBy(h, domain)))).some(Boolean)) return how;
   for (const host of [domain, `www.${domain}`]) {
     if ((await certNames(host)).some((n) => official.includes(n))) return 'cert';
   }

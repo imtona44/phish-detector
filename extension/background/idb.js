@@ -27,5 +27,6 @@ export async function idbPut(key, value) {
     tx.objectStore(STORE).put(value, key);
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error); // e.g. storage quota exceeded
   });
 }

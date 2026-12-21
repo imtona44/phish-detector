@@ -1,36 +1,22 @@
 // Moment 1: the check run when a tab navigates. Kept free of chrome.* so it can be unit-tested.
 export const isWeb = (url) => /^https?:/i.test(url ?? '');
 
-const withoutHash = (url) => (url ?? '').split('#')[0];
-
-// dedupe: one check per navigation. evaluate(url) → verdict. currentUrl(tabId) → the tab's URL now.
-export function createNavigationCheck({ dedupe, ready, isAllowed, evaluate, showBlockPage, currentUrl }) {
-  // verifyTab: onCommitted/onUpdated can arrive after the user moved on, so the block page
-  // is only shown if the tab is still on the checked URL.
-  return async function checkNavigation(tabId, url, { verifyTab = false } = {}) {
+// dedupe: one check per navigation. evaluate(url) → verdict. showBlockPage(tabId, url, verdict, moment).
+export function createNavigationCheck({ dedupe, ready, isAllowed, evaluate, showBlockPage }) {
+  return async function checkNavigation(tabId, url) {
     if (!isWeb(url) || !dedupe.claim(tabId, url)) return; // claim before any await
-    let blockVerdict = null;
     try {
       await ready;
       if (await isAllowed(url)) return;
       const verdict = await evaluate(url);
       if (verdict.action !== 'block') return;
-      if (verifyTab && withoutHash(await currentUrl(tabId)) !== withoutHash(url)) {
-        dedupe.forget(tabId); // a later event for this URL (if the tab was just slow to update) checks again
-        return;
-      }
-      blockVerdict = verdict;
+      // The tab isn't compared with the URL first. It would look like good manners when someone has
+      // already moved on, but a page can change its own address (history.replaceState, a script
+      // redirect) to look like that and escape.
       await showBlockPage(tabId, url, verdict, 1);
+      dedupe.forget(tabId); // a blocked address is checked every time, even seconds later
     } catch (e) {
-      // Never leave the claim behind: the other events of this navigation must get to check it.
-      dedupe.forget(tabId);
-      if (blockVerdict) {
-        try {
-          await showBlockPage(tabId, url, blockVerdict, 1);
-        } catch (retryError) {
-          console.warn('Showing the block page failed twice', retryError);
-        }
-      }
+      dedupe.forget(tabId); // never leave the claim behind: the navigation's other events get to check it
       throw e;
     }
   };

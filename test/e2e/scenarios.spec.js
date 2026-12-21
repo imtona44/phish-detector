@@ -72,7 +72,7 @@ test('a corrupted list update is rejected and the previous list stays', async ({
 
 test('popup shows the list status', async ({ page, extensionId }) => {
   await page.goto(`chrome-extension://${extensionId}/ui/popup.html`);
-  await expect(page.locator('#list')).toContainText('3 sites');
+  await expect(page.locator('#list')).toContainText('4 sites');
 });
 
 test('a redirect chain ending on an impersonation domain is blocked', async ({ page }) => {
@@ -120,4 +120,51 @@ test('the popup check reports warning signs without claiming a site is safe', as
   assert.equal((await status(site('www.shopee.ph', 'forms/fake.html'))).state, 'warning');
   assert.equal((await status('chrome://settings/')).state, 'unsupported');
   await expect(page.locator('#state')).toHaveText("This page can't be checked"); // the popup's own tab
+});
+
+// A page must not be able to talk its way out of the warning. blockShown: in this tab, or in the new
+// one that replaces a page that keeps fighting.
+const blockShown = (context) => expect.poll(() => context.pages().some((p) => p.url().includes('/ui/block.html')), { timeout: 8000 }).toBe(true);
+const evilGone = (context) => expect.poll(() => context.pages().some((p) => p.url().includes('/attack/')), { timeout: 8000 }).toBe(false);
+
+for (const [attack, host] of [['jump-204', 'listed-phish.test'], ['jump-hang', 'listed-phish.test'], ['jump-loop', 'listed-phish.test'],
+  ['jump-204', 'www.roblox.com.et'], ['change-address', 'bighost.test']]) {
+  for (const via of ['direct', 'redirect']) {
+    test(`${attack} on ${host} (${via}) cannot cancel the block`, async ({ context, page }) => {
+      const target = site(host, `attack/${attack}`);
+      page.goto(via === 'direct' ? target : site('short.test', 'redirect?to=' + encodeURIComponent(target))).catch(() => {});
+      await blockShown(context);
+      await evilGone(context);
+    });
+  }
+}
+
+for (const attack of ['clobber-form', 'clobber-title', 'clobber-query', 'closed-shadow', 'late-title', 'late-type']) {
+  test(`${attack} cannot hide the sensitive field`, async ({ page }) => {
+    await page.goto(site('somesite-xyz.test', `attack/${attack}`));
+    await page.waitForTimeout(500);
+    if (attack === 'closed-shadow') await page.mouse.click(60, 30);
+    else await page.evaluate(() => Document.prototype.getElementById.call(document, 'p').focus()); // the trap breaks Playwright's own click
+    await page.keyboard.type('hunter2').catch(() => {}); // the page may be replaced while typing
+    await waitForBlockPage(page);
+    await expect(page.locator('#reasons')).toContainText('PayPal');
+  });
+}
+
+test('a small shop taking PayPal is not blocked at the card field', async ({ page }) => {
+  await page.goto(site('bloom-flowers.test', 'attack/shop-checkout'));
+  await page.locator('#p').click();
+  await page.keyboard.type('4111');
+  await page.waitForTimeout(1000);
+  await expect(page).toHaveURL(/shop-checkout/);
+});
+
+test('instant pages are blocked every time, not just usually', async ({ context }) => {
+  for (let i = 0; i < 25; i++) {
+    const page = await context.newPage();
+    await page.route('**/*', (r) => r.fulfill({ contentType: 'text/html', body: '<h1>EVIL</h1>' }));
+    await page.goto('https://listed-phish.test/').catch(() => {});
+    await waitForBlockPage(page, 3000);
+    await page.close();
+  }
 });

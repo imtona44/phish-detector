@@ -9,7 +9,8 @@
     if (el.type === 'password') return true;
     if (AUTOCOMPLETE.test((el.getAttribute('autocomplete') || '').toLowerCase())) return true;
     // "pass" alone is a field name for passwords, but in a label it can be a bus or boarding pass.
-    if ([el.name, el.id].some((n) => (n || '').toLowerCase().split(/[^a-z0-9]+/).includes('pass'))) return true;
+    if ([el.name, el.id].some((n) => (n || '').toLowerCase().split(/[^a-z0-9]+/).includes('pass')
+      || /[a-z]Pass$/.test(n || ''))) return true; // userPass, loginPass
     const labels = [...(el.labels || [])].map((l) => l.textContent);
     const raw = [el.name, el.id, el.placeholder, el.getAttribute('aria-label'), ...labels].filter(Boolean).join(' ');
     // Check the unsplit form (keeps compounds like ccnumber, cardno) and the camelCase-split form

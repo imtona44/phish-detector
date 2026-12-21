@@ -3,16 +3,16 @@
 
 export default {
   // Tech and email
-  microsoft: { name: 'Microsoft', domains: ['microsoft.com', 'microsoftonline.com', 'live.com', 'outlook.com', 'office.com', 'office365.com', 'microsoft365.com', 'msn.com', 'bing.com', 'skype.com', 'xbox.com', 'azure.com', 'microsoft.us', 'microsoftonline.us', 'office365.us', 'microsoft.de', 'microsoft.cn', 'microsoft.co.il', 'microsoft.design', 'microsoftonline.de', 'office365.de'] },
-  google: { name: 'Google', countrySites: true, domains: ['google.com', 'gmail.com', 'youtube.com'] },
+  microsoft: { name: 'Microsoft', companyTool: true, domains: ['microsoft.com', 'microsoftonline.com', 'live.com', 'outlook.com', 'office.com', 'office365.com', 'microsoft365.com', 'msn.com', 'bing.com', 'skype.com', 'xbox.com', 'azure.com', 'microsoft.us', 'microsoftonline.us', 'office365.us', 'microsoft.de', 'microsoft.cn', 'microsoft.co.il', 'microsoft.design', 'microsoftonline.de', 'office365.de'] },
+  google: { name: 'Google', companyTool: true, countrySites: true, domains: ['google.com', 'gmail.com', 'youtube.com'] },
   apple: { name: 'Apple', caseSensitiveName: true, countrySites: true, domains: ['apple.com', 'icloud.com', 'apple.co', 'apple.news'] },
   yahoo: { name: 'Yahoo', countrySites: true, domains: ['yahoo.com', 'yahoo.net', 'yahoo.cloud'] },
-  adobe: { name: 'Adobe', domains: ['adobe.com', 'adobe.io', 'adobe.net', 'adobe.fr'] },
-  dropbox: { name: 'Dropbox', domains: ['dropbox.com'] },
-  docusign: { name: 'DocuSign', domains: ['docusign.com', 'docusign.net'] },
+  adobe: { name: 'Adobe', companyTool: true, domains: ['adobe.com', 'adobe.io', 'adobe.net', 'adobe.fr'] },
+  dropbox: { name: 'Dropbox', companyTool: true, domains: ['dropbox.com'] },
+  docusign: { name: 'DocuSign', companyTool: true, domains: ['docusign.com', 'docusign.net'] },
   zoom: { name: 'Zoom', caseSensitiveName: true, domains: ['zoom.us', 'zoom.com'] },
   slack: { name: 'Slack', caseSensitiveName: true, domains: ['slack.com', 'slack.engineering', 'slack.help'] },
-  github: { name: 'GitHub', domains: ['github.com', 'github.blog', 'github.community', 'github.careers', 'github.net'] },
+  github: { name: 'GitHub', companyTool: true, domains: ['github.com', 'github.blog', 'github.community', 'github.careers', 'github.net'] },
 
   // Social and messaging
   facebook: { name: 'Facebook', excludeWords: ['messenger'], domains: ['facebook.com', 'fb.com', 'messenger.com', 'meta.com', 'facebook.net', 'facebook.design', 'facebook.fr', 'facebook.nl', 'facebook.it', 'facebook.es', 'facebook.se', 'facebook.pl', 'facebook.us', 'facebook.co', 'facebook.com.es'] },

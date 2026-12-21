@@ -8,7 +8,7 @@ export default {
   paymaya: { name: 'Maya', caseSensitiveName: true, aliases: ['PayMaya'], domains: ['maya.ph', 'paymaya.com'] },
 
   // Banks
-  bdo: { name: 'BDO', domains: ['bdo.com.ph'] },
+  bdo: { name: 'BDO', domains: ['bdo.com.ph'], unrelated: ['bdo.com', 'bdo.global', 'bdo.co.uk', 'bdo.ca', 'bdo.com.au', 'bdo.de', 'bdo.nl', 'bdo.ch', 'bdo.dk', 'bdo.fr', 'bdo.in', 'bdo.ru'] },
   bpi: { name: 'BPI', domains: ['bpi.com.ph'] },
   metrobank: { name: 'Metrobank', unrelated: ['metrobank.plc.uk'], domains: ['metrobank.com.ph'] },
   landbank: { name: 'Landbank', caseSensitiveName: true, unrelated: ['landbank.com.tw'], domains: ['landbank.com'] },

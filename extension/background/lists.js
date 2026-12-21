@@ -100,10 +100,14 @@ export async function update() {
     domains, urls, popular,
     counts: manifest.counts,
   };
-  // Bases first: the hot record's baseId then never points at bases that weren't written.
-  if (plan.needBase) await idbPut(BASES, { baseId: manifest.base.id, domainsBase, urlsBase });
-  await idbPut(HOT, record);
-  useRecord(record);
+  useRecord(record); // protects from now on, even if saving fails
+  try {
+    // Bases first: the hot record's baseId then never points at bases that weren't written.
+    if (plan.needBase) await idbPut(BASES, { baseId: manifest.base.id, domainsBase, urlsBase });
+    await idbPut(HOT, record);
+  } catch (e) {
+    console.warn('The new list is in use but could not be saved; it will be downloaded again', e);
+  }
   return true;
 }
 

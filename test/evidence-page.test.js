@@ -74,3 +74,17 @@ test('containsWord respects word boundaries in any script', () => {
   assert.equal(containsWord('purchase', 'Chase'), false);
   assert.equal(containsWord('مرحبا أبشر', 'أبشر'), true);
 });
+
+test('shops and logins that only mention a company are fine', () => {
+  for (const title of ['Pay with PayPal', 'Checkout - We accept Visa and Mastercard', 'Follow us on Facebook', 'Shipping by DHL or FedEx',
+    'Sign up with Google', 'Sign in with Google or Facebook', 'Sign in with your Google account', 'Login via Facebook', 'Bloom Flowers | Continue with Apple',
+    'Best Netflix alternatives | Login', 'WooCommerce plugin for PayPal']) {
+    assert.deepEqual(codes(facts({ title }), 'https://bloom-flowers.shop/'), title.startsWith('Best') ? ['brand-in-page'] : [], title);
+  }
+});
+
+test('pages that claim to be the brand are not excused', () => {
+  for (const title of ['PayPal', 'Log in to PayPal', 'PayPal: Login', 'Sign in - Google Accounts', 'Netflix | Sign in', 'Facebook - log in or sign up', 'Welcome to GCash']) {
+    assert.deepEqual(codes(facts({ title }), 'https://account-check.shop/'), ['brand-in-page'], title);
+  }
+});

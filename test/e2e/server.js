@@ -15,6 +15,7 @@ const good = await assembleRelease({
   urls: await fingerprintAll([
     normalizeUrl(`http://www.shopee.ph:${PORT}/forms/fake.html`),
     normalizeUrl(`http://www.shopee.ph:${PORT}/forms/fake2.html`),
+    normalizeUrl(`http://bighost.test:${PORT}/attack/change-address`),
   ]),
   popular: await fingerprintAll(['example.com']),
   previous: null,
@@ -31,6 +32,28 @@ const bad = await assembleRelease({
 bad.manifest.base.files.domains.sha256 = '0'.repeat(64); // the client must reject this release
 const releases = { good, bad };
 
+// Pages that try to escape the block or the field check. Each one was a real bypass once.
+const FORM = '<form method="post"><input type="password" id="p" name="password"></form>';
+const away = (path) => `<script>location.href = 'http://benign.test:${PORT}${path}'</script><h1>EVIL</h1>`;
+const ATTACKS = {
+  // on open: cancel the block page
+  'jump-204': away('/204'),
+  'jump-hang': away('/hang'),
+  'jump-loop': `<script>setInterval(() => { location.href = 'http://benign.test:${PORT}/204'; }, 1)</script><h1>EVIL</h1>`,
+  'change-address': `<script>history.replaceState(null, '', '/other.html')</script><h1>EVIL</h1>`,
+  // at the field: hide it, break the facts, or change them late
+  'clobber-form': `<title>PayPal login</title><form method="post"><input type="hidden" name="getAttribute"><input type="password" id="p"></form>`,
+  'clobber-title': `<title>PayPal login</title><form name="title"></form>${FORM}`,
+  'clobber-query': `<title>PayPal login</title><img name="querySelector">${FORM}`,
+  'closed-shadow': `<title>PayPal login</title><div id="host"></div><script>
+    document.getElementById('host').attachShadow({ mode: 'closed' }).innerHTML = '<input type="password" style="width:300px;height:40px">'</script>`,
+  'late-title': `<title>Welcome</title>${FORM}<script>
+    document.getElementById('p').focus(); setTimeout(() => { document.title = 'PayPal login'; }, 300)</script>`,
+  'late-type': `<title>PayPal login</title><input id="p" name="x1"><script>
+    document.getElementById('p').addEventListener('keydown', (e) => { e.target.type = 'password'; })</script>`,
+  'shop-checkout': '<title>Bloom Flowers | Checkout</title><h1>Pay with PayPal</h1><form><input id="p" name="cardnumber"></form>',
+};
+
 function send(res, status, type, body) {
   res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' });
   res.end(body);
@@ -42,6 +65,10 @@ http.createServer(async (req, res) => {
     res.writeHead(302, { location: searchParams.get('to') ?? '/', 'cache-control': 'no-store' });
     return res.end();
   }
+  if (pathname === '/204') return res.writeHead(204).end();
+  if (pathname === '/hang') return; // never answers
+  const attack = ATTACKS[pathname.replace('/attack/', '')];
+  if (attack) return send(res, 200, 'text/html; charset=utf-8', `<!DOCTYPE html>${attack}`);
   const list = pathname.match(/^\/lists\/(good|bad)\/(.+)$/);
   if (list) {
     const release = releases[list[1]];

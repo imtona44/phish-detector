@@ -71,18 +71,18 @@ export function findUserHosts(domains, { popular, min = 20 }) {
 
 // A URL entry without a path or query (amazon.com) is a homepage: on a popular or official
 // site it would block the real site, so it is dropped. Entries with a real path are kept.
-export function filterUrls(urls, { popular, official, known = new Set() }) {
+export function filterUrls(urls, { popular, official, known = new Set(), userHosts = new Set() }) {
   const officialSet = new Set(official);
   return urls.filter((u) => {
     if (u.includes('/') || u.includes('?')) return true;
     const host = u.replace(/:\d+$/, '');
-    return !known.has(host) && !protectedHost(host, popular, officialSet);
+    return filterDomains([host], { popular, official: officialSet, known, userHosts }).length === 1;
   });
 }
 
-export function checkGates({ previous, counts, domainSet, probes, urlSet, urlProbes = [], listedRealSites = 0, maxListedRealSites = 500 }) {
+export function checkGates({ previous, counts, domainSet, probes, acceptSizeChange = false, urlSet, urlProbes = [], listedRealSites = 0, maxListedRealSites = 500 }) {
   const failures = [];
-  if (previous) {
+  if (previous && !acceptSizeChange) {
     for (const key of ['domains', 'urls']) {
       const before = previous.counts[key];
       const now = counts[key];

@@ -37,7 +37,7 @@ test('exact brand name on an unofficial domain', () => {
   const roblox = only('https://www.roblox.com.et/users/1/profile', 'brand-unofficial-domain', 'hard');
   assert.deepEqual(roblox.params, { domain: 'roblox.com.et', brand: 'Roblox', official: 'roblox.com' });
   only('https://amazon.xyz/', 'brand-unofficial-domain', 'risk'); // Amazon has country sites
-  only('https://bdo.com/', 'brand-unofficial-domain', 'risk'); // short key other companies share
+  only('https://bdo.xyz/', 'brand-unofficial-domain', 'risk'); // short key other companies share
 });
 
 test('brands with typos:false ignore one-letter typos but keep homoglyphs', () => {
@@ -119,4 +119,26 @@ test('free website builders: each customer name is its own site', () => {
   only('https://paypal-login.weebly.com/', 'brand-in-subdomain', 'hard');
   only('https://metamask-wallet.godaddysites.com/', 'brand-in-subdomain', 'hard');
   for (const href of ['https://www.weebly.com/login', 'https://my-bakery.weebly.com/', 'https://glitch.me/']) assert.deepEqual(ev(href), [], href);
+});
+
+test('ordinary subdomains are not brand claims; copied addresses and free hosting are', () => {
+  for (const host of ['booking.hotelsantacaterina.it', 'visa.educationmalaysia.gov.my', 'visa.immigration.gov.lk', 'visa.gov.bd', 'visa.gov.ng',
+    'github.mycompany.com', 'slack.mycompany.com', 'zoom.smallcollege.edu', 'google.mycompany.com', 'steam.gamingclub.org', 'bdo.co.uk']) {
+    assert.deepEqual(ev(`https://${host}/`), [], host);
+  }
+  only('https://paypal.com.account-check.xyz/', 'brand-in-subdomain', 'hard');
+  only('https://github.com.verify-login.top/', 'brand-in-subdomain', 'hard');
+  only('https://booking-com.weebly.com/', 'brand-in-subdomain', 'hard');
+  only('https://paypal.my-shop.xyz/', 'brand-in-subdomain', 'risk');
+});
+
+test('gov.xx on an ending anyone can register is still a costume', () => {
+  for (const host of ['gov.cc', 'irs.gov.cc', 'irs.gov.ai']) only(`https://${host}/`, 'fake-gov', 'risk');
+});
+
+test('mixed-language names are fine as long as each word is in one script', () => {
+  const puny = (label) => new URL(`https://${label}.com/`).hostname;
+  for (const label of ['it-компания', 'online-магазин', 'applebaum-küche']) assert.deepEqual(ev(`https://${puny(label)}/`), [], label);
+  only(`https://${puny('раураl')}/`, 'punycode', 'risk');
+  only(`https://${puny('аррӏе-login')}/`, 'punycode', 'risk');
 });
