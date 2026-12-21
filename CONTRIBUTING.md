@@ -7,6 +7,10 @@ npm install
 npm test            # unit tests
 npm run test:e2e    # browser scenarios (first time: npx playwright install chromium)
 npm run measure     # release gate: false blocks on real sites
+
+# the real list against reported phishing and live legitimate sites
+npm run build:lists -- --out site/lists --save site/sources
+npm run test:real
 ```
 
 ## Add or fix a brand
@@ -20,7 +24,8 @@ npm test
 npm run measure
 ```
 
-A brand change must keep `npm run measure` passing (0 blocks in the top 100k, ≤0.05% in ranks 100k–1M).
+A brand change must keep `npm run measure` passing (0 blocks in the top 100k, ≤0.05% in ranks 100k–1M,
+≤0.10% at a password field). Before a release, also run `npm run update:sites`, `update:popular` and `update:psl`.
 
 ## Add a country
 

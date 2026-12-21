@@ -12,14 +12,16 @@ It blocks at two moments:
    - the site or link is on a list of reported phishing sites
    - the address imitates a brand (`paypa1.com`, `rnicrosoft.com`)
    - a brand's exact name on a domain it doesn't use (`roblox.com.et`)
-   - a brand name used as a subdomain of an unrelated site (`paypal.com.secure-login.xyz`)
+   - a brand's address copied in front of another one (`paypal.com.secure-login.xyz`), or a brand's
+     name on a free website builder (`paypal-login.weebly.com`)
 2. **When you click into a password, card, OTP or PIN field** on a less-known site that shows a
    warning sign: a brand's name plus extra words (`paypal-login.com`), a brand named on the page,
    a form that sends your data to another site, a fake "gov" address, a bare IP address, or
    look-alike characters.
 
 Popular sites (the Tranco top 100,000) are never blocked by the brand rules, only by a phishing-list
-match. The block page's main button, "Leave this site", takes you to a new-tab page. If you're sure a blocked site
+match. A page can't argue with the warning: if it tries to cancel the block page, the extension keeps
+going, and in the end closes the tab. The block page's main button, "Leave this site", takes you to a new-tab page. If you're sure a blocked site
 is safe, you can tick "I understand the risk" and choose "Proceed anyway". If the page was blocked only
 because that exact page is on a phishing list, only that page is allowed; for other blocks the whole
 site is allowed. Either way it's remembered until you close the browser.
@@ -38,12 +40,18 @@ never sends the pages you visit anywhere.
 
 ## Phishing lists
 
-A GitHub Actions job rebuilds the list every 3 hours from
-[Phishing.Database](https://github.com/mitchellkrogza/Phishing.Database), removes entries for popular
-and official sites, and publishes compact fingerprint files on this repository's GitHub Pages. It
-refuses to publish if a source fails, if the list size swings wildly, or if any top-1,000 site would
-be blocked. [Phishing Army](https://phishing.army/) is evaluated but switched off, because several of
-its upstream sources don't allow redistribution. Credits and terms are in [NOTICE](NOTICE).
+A GitHub Actions job rebuilds the list every 3 hours from three sources that allow it:
+
+- [CERT Polska's warning list](https://cert.pl/lista-ostrzezen/): checked by analysts, hundreds of new sites a day
+- [PhishDestroy](https://github.com/phishdestroy/destroylist) (primary list)
+- [Phishing.Database](https://github.com/Phishing-Database/Phishing.Database)
+
+It removes entries that would block a popular or official site, and publishes compact fingerprint files on
+this repository's GitHub Pages. Only analyst-verified entries may block a site that is among the top 1M.
+If a source is down, its published entries stay for two weeks while the others keep updating. If a source
+silently stops changing for a week, the job fails so somebody notices. Nothing is published if the size
+swings wildly or a top-1,000 site would be blocked. Credits and terms are in [NOTICE](NOTICE). This project
+isn't affiliated with or endorsed by any of these sources.
 
 ## Brands covered
 
@@ -54,28 +62,43 @@ optional flags (`countrySites`, `typos`, `unrelated`, `excludeWords`, `caseSensi
 
 ## Measured results
 
-Release-gate run on 2026-12-15 (`npm run measure`):
+All from 2026-12-21, on the released code.
 
-- Top 100k sites: 0 blocks (must be 0).
-- Ranks 100k–1M, on open: 246 of 900,000 blocked (0.027%, limit 0.05%).
-- Ranks 100k–1M, at a sensitive field (URL signals only): 1,027 of 900,000 blocked (0.114%, limit 0.10%;
-  not yet within the limit).
-- Rules only, 20,000 phishing links: 2.05% blocked on open; 33.11% by the time a sensitive field is
-  used (URL signals only, so a lower bound).
+**Phishing** (`npm run test:real`, real browser, real list; the pages are answered locally, so no phishing site
+is contacted):
 
-The phishing lists, not the rules, are the main way known phishing gets caught. The rules cover brand
-impersonation before a site gets listed.
+| Test | Blocked |
+|---|---|
+| Random addresses from the published list (50 from each source file) | 200 of 200 |
+| Impersonation addresses, by the rules alone | 15 of 15 |
+| Time from opening to the warning | 32 ms median, 36 ms slowest |
+
+The first row shows that blocking works, not how much phishing exists outside the list; see the limitations.
+Without the lists, the rules alone would stop about 1% of reported phishing links on open and 22% by the time a
+password field is used (20,222 links, address only).
+
+**Real sites:**
+
+| Test | Wrongly blocked |
+|---|---|
+| Live login pages, banks, shops and government sites (54 of 59 loaded; the others by address only) | 0 of 59 |
+| Top 100,000 sites, by the rules | 0 |
+| Ranks 100,000 to 1 million, on open | 231 of 900,000 (0.026%), many of them real typosquats |
+| The same, at a password field | 559 of 899,557 (0.062%) |
 
 ## Known limitations
 
-- Phishing on any popular site that hosts user content (Google Docs/Forms, SharePoint, cloud storage,
-  IPFS gateways) is only caught once a page is on the phishing list.
-- Forms inside iframes aren't watched for moment 2.
-- Local files and email-attachment pages (`file:`, `blob:`) aren't checked yet.
+- **Brand-new phishing sites are mostly missed until someone reports them.** The list is what catches most
+  phishing. In a check on 2026-12-21, none of 22 sites that CERT Polska had reported in the previous hour were
+  caught, because they weren't in our list yet; after an update, all are. The rules only help early when a
+  site imitates one of the brands we know. "No warning signs found" never means a site is safe.
+- Phishing on a popular site that hosts user content (Google Docs/Forms, SharePoint, cloud storage) is only
+  caught once that page is on the list.
+- Forms inside iframes aren't watched. Local files (`file:`) aren't checked yet.
 - A blocked page may show for a split second before the warning replaces it. A page opened in the very
   first moments after the extension is installed or started may not be checked yet.
-- Brand rules only know the brands in the lists; other brands rely on the phishing lists and the
-  moment-2 signals.
+- Small sites that sell something for a brand ("Google Ads agency - client login") can be stopped at the
+  password field. "I understand the risk" lets you continue, and "Report a mistake" tells us.
 
 ## Contributing
 

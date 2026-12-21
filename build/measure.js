@@ -51,7 +51,9 @@ for (const [code, domains] of [...byCode].sort((a, b) => b[1].length - a[1].leng
 }
 
 const linksSource = SOURCES.find((s) => s.kind === 'urls');
-const links = parseUrlList(await sourceText(linksSource)).slice(0, 20_000);
+const allLinks = parseUrlList(await sourceText(linksSource));
+// Evenly spread: the file is sorted, and its first 20,000 lines are mostly bare IP addresses.
+const links = allLinks.filter((_, i) => i % Math.max(1, Math.floor(allLinks.length / 20_000)) === 0);
 const onOpen = links.filter((u) => verdictFor(`http://${u}`, 1).action === 'block').length;
 const atField = links.filter((u) => verdictFor(`http://${u}`, 2).action === 'block').length;
 console.log(`Rules only, ${links.length} phishing links: ${pct(onOpen, links.length)} blocked on open; ${pct(atField, links.length)} by the time a sensitive field is used (URL signals only, so a lower bound).`);

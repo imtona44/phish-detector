@@ -25,6 +25,6 @@ export default {
 
   // Shopping and delivery
   shopee: { name: 'Shopee', caseSensitiveName: true, typos: false, countrySites: true, domains: ['shopee.ph', 'shopee.sg', 'shopee.com.my', 'shopee.co.id', 'shopee.co.th', 'shopee.vn', 'shopee.tw', 'shopee.com.br', 'shopee.com.mx', 'shopee.com.co', 'shopee.cl'] },
-  lazada: { name: 'Lazada', countrySites: true, domains: ['lazada.com.ph'] },
+  lazada: { name: 'Lazada', countrySites: true, unrelated: ['lapada.org'], domains: ['lazada.com.ph'] },
   lbc: { name: 'LBC Express', typos: false, aliases: ['LBC'], domains: ['lbcexpress.com'] },
 };

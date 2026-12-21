@@ -42,7 +42,8 @@ const cases = IMPERSONATION.map(([url, stage]) => ({ group: 'Impersonation (rule
 for (const source of SOURCES) {
   const text = await sourceText(source);
   const entries = source.kind === 'domains'
-    ? parseDomainList(text).filter((d) => !top.has(registrableDomain(d) ?? d)).map((d) => `https://${d}/`)
+    ? // Not a hosting platform's own address (fra1.digitaloceanspaces.com): the build drops those on purpose.
+    parseDomainList(text).filter((d) => registrableDomain(d) && !top.has(registrableDomain(d))).map((d) => `https://${d}/`)
     : parseUrlList(text).filter((u) => u.includes('/')).map((u) => `https://${u}`);
   for (const url of sample(entries, Math.round(n / SOURCES.length))) cases.push({ group: source.name, url, stage: 'open' });
 }
