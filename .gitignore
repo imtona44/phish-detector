@@ -3,3 +3,5 @@ test-results/
 playwright-report/
 site/
 .superpowers/
+promo/*.mp4
+promo/*.wav

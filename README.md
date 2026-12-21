@@ -5,6 +5,8 @@
 An open-source browser extension that **blocks phishing sites** and tells you why in plain words.
 No scores, no jargon: a site is either blocked or left alone.
 
+https://github.com/user-attachments/assets/11185985-d743-4c2b-bb0a-5cffdf98de2c
+
 ## How it decides
 
 It blocks at two moments:
